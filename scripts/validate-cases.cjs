@@ -132,6 +132,29 @@ if (!process.argv[2]) {
   }
   console.log(`판결 조건: 지옥 ${types.hell} · 천국 ${types.heaven} / 난이도 ★ ${levels[1]} · ★★ ${levels[2]} · ★★★ ${levels[3]}`);
   for (const lv of [1, 2, 3]) if (levels[lv] < 6) errors.push(`난이도 ${lv} 사건이 너무 적음 (${levels[lv]}개)`);
+  // 심판 주제(MAINS): 빈칸 {1}{2}{3}, 기본·반전 채움 각 3개(10자 이하), 결정적 빈칸 수(★ 2 · ★★ 1~2 · ★★★ 1), 금지 말뿌리
+  const ma = html.indexOf('/*MAINS-BEGIN*/'), mb = html.indexOf('/*MAINS-END*/');
+  const MAINS = ma < 0 ? {} : eval('({' + html.slice(ma + 15, mb) + '})');
+  for (const c of cases) {
+    const err = (m) => errors.push(`[main:${c.id}] ${m}`);
+    const m = MAINS[c.id];
+    if (!m) { err('심판 주제 없음'); continue; }
+    if (typeof m.t !== 'string' || !['{1}', '{2}', '{3}'].every((k) => m.t.split(k).length === 2)) err('t에 {1}{2}{3}가 한 번씩');
+    for (const w of ['base', 'alt']) {
+      if (!Array.isArray(m[w]) || m[w].length !== 3 || m[w].some((x) => typeof x !== 'string' || !x || [...x].length > 10)) { err(`${w} 빈칸 3개(각 1~10자)`); continue; }
+      const filled = m.t.replace(/\{(\d)\}/g, (_, k) => m[w][+k - 1]);
+      if ([...filled].length > 64) err(`${w} 채운 문장이 너무 김 (${[...filled].length}자)`);
+    }
+    const lv = TOPICS[c.id]?.[2];
+    const dec = [0, 1, 2].filter((i) => m.base?.[i] !== m.alt?.[i]).length;
+    if (lv === 1 && dec !== 2) err(`★ 사건은 결정적 빈칸 2개 (지금 ${dec})`);
+    if (lv === 2 && (dec < 1 || dec > 2)) err(`★★ 사건은 결정적 빈칸 1~2개 (지금 ${dec})`);
+    if (lv === 3 && dec !== 1) err(`★★★ 사건은 결정적 빈칸 1개 (지금 ${dec})`);
+    if (!Array.isArray(m.ban) || !m.ban.length || m.ban.some((x) => typeof x !== 'string' || x.length < 2 || x !== x.toLowerCase() || /\s/.test(x))) err('ban: 2자 이상 소문자·띄어쓰기 없는 말뿌리 목록');
+    // 판가름 정황에 금지어 없이 닿을 수 있는지: 사실마다 금지어에 안 걸리는 키워드가 하나 이상
+    for (const f of c.facts) if ((f.kw || []).every((k) => (m.ban || []).some((b) => k.includes(b) || b.includes(k)))) err(`${f.id}의 키워드가 모두 금지어에 걸림 — 물어볼 길이 없음`);
+  }
+  console.log(`심판 주제 ${Object.keys(MAINS).length}개`);
 }
 console.log(`${cases.length} cases — heaven ${cases.filter((c) => c.truth === 'heaven').length} / hell ${cases.filter((c) => c.truth === 'hell').length}`);
 if (errors.length) { console.log(errors.join('\n')); process.exit(1); }

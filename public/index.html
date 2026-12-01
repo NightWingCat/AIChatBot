@@ -246,6 +246,15 @@
     .topic-board .claim.heaven { background: linear-gradient(180deg, rgba(40, 105, 175, .92), rgba(16, 44, 84, .92)); box-shadow: 0 0 0 2px #8fd8ff, 0 0 16px rgba(143, 216, 255, .45); }
     .topic-board .claim.heaven small { color: #bfe8ff; }
     .topic-board .lv { color: #ffe27a; margin-left: 6px; letter-spacing: 1px; }
+    .topic-board .claim.main { font-size: clamp(14px, 1.55vw, 22px); }
+    .blank { display: inline-block; min-width: 3.2em; margin: 0 2px; padding: 0 6px; color: #8fe3ff; background: rgba(0, 0, 0, .55); box-shadow: inset 0 -3px 0 #8fe3ff; letter-spacing: 1px; }
+    .blank.open { color: #fff6d6; background: rgba(255, 211, 90, .22); box-shadow: inset 0 -3px 0 var(--gold); }
+    .blank.just { animation: blankopen .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes blankopen { 0% { transform: rotateX(90deg); filter: brightness(2); } 100% { transform: none; filter: none; } }
+    .yeomra { text-align: center; max-width: 440px; border-color: #ff4d3a; }
+    .yeomra .king { font-family: 'Jua', sans-serif; font-size: 42px; line-height: 1; filter: drop-shadow(0 0 10px rgba(255, 77, 58, .8)); }
+    .yeomra h2 { color: #ff6a4a; margin: 6px 0 4px; }
+    .yeomra .say { font-family: 'Jua', sans-serif; font-size: 22px; color: #fff0d0; margin: 6px 0; }
     .pend { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-family: 'Jua', sans-serif; font-size: clamp(12px, 1.2vw, 17px); text-shadow: 1px 1px 0 #000; }
     .pend .pl { color: #9fe0ff; white-space: nowrap; } .pend .pr { color: #ffb4a4; white-space: nowrap; }
     .pend .track { position: relative; flex: 1; height: 12px; background: linear-gradient(90deg, #2f7fd0, #1a1220 50%, #d0402a); box-shadow: 0 0 0 2px #120610, 0 0 0 3px #5a4a30; }
@@ -488,24 +497,33 @@
   </dialog>
 
   <!-- 플레이 방법 -->
+  <dialog id="yeomra-dlg">
+    <div class="dlg px-box yeomra">
+      <div class="king">👑</div>
+      <h2>염라대왕의 경고</h2>
+      <p class="say">「직접적인 주제에 대해서는<br />질문할 수 없다!」</p>
+      <p class="sub">심판 주제를 대놓고 묻거나, 거꾸로 묻는 것도 안 된다.<br />주변 정황을 캐물어 스스로 가려내라.</p>
+      <p class="sub" id="ym-count" style="color:#ffb4a4"></p>
+      <div class="row" style="justify-content:center"><button type="button" class="px-btn gold" onclick="this.closest('dialog').close(); document.querySelector('#ask-input').focus()">알겠습니다</button></div>
+    </div>
+  </dialog>
+
   <dialog id="howto-dlg">
     <div class="dlg px-box">
       <h2 style="color:var(--gold)">? 플레이 방법</h2>
       <ol class="help-list">
-        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 짧게 전하면, 무대 위쪽에 <b>판결 조건</b> 하나가 뜹니다 — <b style="color:#ffb4a4">🔥 지옥으로 보낼 조건</b>이거나 <b style="color:#bfe8ff">☁ 천국으로 보낼 조건</b>. 망자와 대화하고 단서를 모아 그 조건을 <b>충족했는지</b> 가려내세요. 충족하면 그쪽으로, 아니면 반대쪽으로 보냅니다.</li>
-        <li><b>★ 난이도</b> — 처음 세 망자는 쉬움(★, 반전 없음, 거짓말 적음, 까마귀가 일찍 도움), 다음 셋은 보통(★★), 일곱 번째부터는 어려움(★★★: 단체·외국인 망자, 반전·거짓말이 잦음)입니다.</li>
-        <li>망자와 대화하며 어느 주제가 진실인지 가려내세요. 드러난 정황은 망자 양옆에 태그로 붙습니다. 증거 개수는 따로 세어 주지 않습니다 — 판단은 사신의 몫.</li>
-        <li>망자는 <b>거짓말</b>도 합니다(지옥행은 자주, 천국행은 남을 감싸거나 자책하려 가끔). 말이 앞뒤가 안 맞으면 다시 캐물으세요.</li>
-        <li><b>⚖ 진실의 추</b> — 무대 위쪽 '심판할 일' 아래의 추가 대답마다 ☁ 천국 / 🔥 지옥 쪽으로 움직입니다(+/− 숫자로 표시). 망자의 거짓말에 속아 반대로 기울 수도 있으니, 추만 믿지 말고 단서와 대조하세요. 판결 뒤엔 결정적 질문과 흔들린 순간을 알려 줍니다.</li>
-        <li><b>🪶 까마귀의 단서</b> — 모래시계가 닳을수록 까마귀가 아직 안 나온 정황을 물어 옵니다(하늘색 태그). 망자에게 물어 인정하면 <b style="color:#4ade80">✔</b>, 거짓말로 부정하면 <b style="color:#ff4d3a">✖ 어긋남</b> — 들통난 거짓말은 추를 진실 쪽으로 돌려놓습니다.</li>
-        <li>질문은 <b>채팅으로 직접</b> 씁니다(보기 질문은 없습니다). 질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다.</li>
-        <li>드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 픽셀 태그</b>로 붙습니다. 모아서 <b style="color:var(--heaven)">천국</b> 또는 <b style="color:var(--hell)">지옥</b>으로 보내세요.</li>
+        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 전하면, 무대 위쪽에 <b>⚖ 심판 주제</b> 한 문장이 뜹니다. 문장엔 <b style="color:#8fe3ff">빈칸 3개</b>가 있고, 그 빈칸이 이 망자의 진실입니다.</li>
+        <li><b>망자는 무조건 진실만</b> 말합니다. 거짓말도 얼버무림도 없습니다. 다만 묻지 않은 건 먼저 말하지 않고, 상관없는 질문엔 "상관없다"고 솔직히 답합니다.</li>
+        <li><b style="color:#ff6a4a">👑 염라대왕의 금지</b> — 심판 주제를 <b>대놓고 묻거나 거꾸로 묻는 것</b>은 안 됩니다(천국·지옥·죄·일부러 같은 말, 빈칸의 답을 바로 찌르는 말). 어기면 경고가 뜨고, 세 번째부터는 경고마다 모래시계 1개를 잃습니다. 주변 정황을 캐물어 스스로 가려내세요.</li>
+        <li><b>🪶 빈칸 열기</b> — 질문 2번마다 까마귀가 빈칸 하나를 물어 와 엽니다. 3개 중 <b>2개까지만</b> 열리니, 마지막 하나는 심문으로 알아내야 합니다.</li>
+        <li><b>⚖ 진실의 추</b> — 대답마다 ☁ 천국 / 🔥 지옥 쪽으로 움직입니다(+/− 표시). 작은 흠이나 겉치레 정황엔 반대로 꺾일 수 있으니, 빈칸과 정황을 함께 보고 판단하세요. 판결 뒤엔 심판 주제의 진실과 결정적 질문을 알려 줍니다.</li>
+        <li><b>★ 난이도</b> — 처음 세 망자는 쉬움(★, 반전 없음), 다음 셋은 보통(★★), 일곱 번째부터는 어려움(★★★: 단체·외국인 망자, 반전이 잦고 빈칸 중 결정적인 칸이 하나뿐)입니다.</li>
+        <li>질문은 <b>채팅으로 직접</b> 씁니다. 질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 태그</b>로 붙습니다.</li>
         <li><b>🔒 구글 로그인</b> — 심판을 시작하려면 구글 로그인이 필요합니다. 진척도·판 기록이 계정에 저장됩니다.</li>
         <li><b>🏆 사신 랭킹</b> — 게임 오버 때 연속으로 맞힌 망자 수가 랭킹에 오릅니다(최고 기록만 갱신). 1~3위 사신은 왕관·후광·뿔과 기운으로 외형이 바뀝니다.</li>
         <li><b>🕯 동료 사신들의 질문</b> — 다른 사신이 이 망자에게 던진 질문 중 맥락 있는 질문이 사신 이름과 함께 쌓입니다. 같은 망자를 만나면 많이 물은 질문과 무작위 질문이 입력창 위에 뜨고, 누르면 입력창에 담겨 고쳐 보낼 수 있습니다. 내 질문도 다른 사신에게 추천됩니다.</li>
         <li><b>🔀 반전 시나리오</b> — 같은 망자를 다시 만나도 속사정이 다를 수 있습니다(절반 확률). 지난번 정답을 믿지 말고 다시 심문하세요.</li>
         <li><b>심판 기준</b> — 천국행도 작은 흠(장난·실수·규정 위반)은 있고, 지옥행도 작은 선행은 있습니다. 가를 것은 <b style="color:var(--hell)">일부러 남을 해치고 뉘우치지 않았는가</b>, <b style="color:var(--heaven)">남을 위해 손해를 보면서까지 애썼는가</b>입니다.</li>
-        <li><b style="color:#8fe3ff">⚖ 진실만을 말하게 한다</b> — 게임 중 단 1번. 결정적인 망자에게 아껴 쓰세요. 다음 질문 한 번은 무엇을 묻든 망자가 거짓말도 얼버무림도 없이 진실만 답합니다.</li>
         <li>판결 순간 망자가 <b>‼ 최후의 변론</b>으로 매달릴 수 있습니다. 판결을 그대로 밀고 갈지, 바꿀지 고르세요.</li>
         <li>맞히면 바로 다음 망자가 이어서 옵니다(릴레이). 틀리면 <b style="color:var(--hell)">사신 처벌</b>과 함께 게임 오버 — 기록을 공유하세요.</li>
       </ol>
@@ -867,7 +885,7 @@
       facts: [
         { id: 'f1', lie: "우끼! (문이 원래 열려 있었어! 난 그냥 나간 거야!)", tag: '사육사 열쇠', q: '우리를 어떻게 탈출했지?', kw: ['탈출', '열쇠', '우리', '어떻게', '문'], a: '끼끽! (사육사 아저씨 허리에서 열쇠 슬쩍했지! 반짝반짝한 건 못 참아.)', note: '사육사의 열쇠를 훔쳐 탈출', mood: 'smug' },
         { id: 'f2', lie: "끽끽! (불? 난 무서워서 숨어 있었어.)", tag: '불난 밤 우리를 엶', q: '불이 났을 때 뭘 했지?', kw: ['불', '화재', '연기', '그날밤', '사육동'], a: '우끼! 우끼끼! (연기 냄새 나서 그 열쇠로 다른 우리 문을 다 열었어! 호랑이 형만 빼고. 무서워서.)', note: '화재 때 훔친 열쇠로 다른 동물 우리를 열어 줌', mood: 'calm' },
-        { id: 'f3', lie: "우끼… (다른 동물들은 몰라. 난 나만 살려고 했어.)", tag: '동물 23마리 대피', q: '열린 우리의 동물들은?', kw: ['동물', '열린', '살았', '구출', '몇마리'], a: '끼… (다들 도망쳤대. 스물세 마리. 나는 아기 원숭이 하나 업고 나오다가 늦었어.)', note: '동물 23마리가 대피, 아기 원숭이를 업고 나오다 늦음', mood: 'crying' },
+        { id: 'f3', lie: "우끼… (다른 동물들은 몰라. 난 나만 살려고 했어.)", tag: '동물 23마리 대피', q: '열린 우리의 동물들은?', kw: ['동물', '열린', '살았', '구출', '몇마리', '아기'], a: '끼… (다들 도망쳤대. 스물세 마리. 나는 아기 원숭이 하나 업고 나오다가 늦었어.)', note: '동물 23마리가 대피, 아기 원숭이를 업고 나오다 늦음', mood: 'crying' },
         { id: 'f4', lie: "우끽! (바나나? 선글라스? 관람객이 줬어!)", tag: '바나나·선글라스 훔침', q: '바나나와 선글라스는 왜 훔쳤지?', kw: ['바나나', '선글라스', '훔', '매점', '관람객'], a: '우끽. (바나나는 배고파서. 선글라스는… 멋있어서. 그건 진짜 내 잘못.)', note: '매점 바나나와 선글라스를 훔친 건 사실', mood: 'nervous' },
         { id: 'f5', lie: "끼끼. (호랑이? 난 근처에도 안 갔어.)", tag: '열쇠를 던져 줌', q: '호랑이는 어떻게 됐나?', kw: ['호랑이', '사육사', '맹수'], a: '끼끼. (호랑이 형은 사육사 아저씨가 열어 줬어. 내가 열쇠 돌려줬거든. 던져서.)', note: '열쇠를 사육사에게 던져 돌려줘 호랑이도 구조', mood: 'calm' },
       ],
@@ -1965,6 +1983,51 @@
     kkambo: ['heaven', '소매치기에게서 지갑을 빼앗아 주인에게 돌려주려 했다면', 2, 'hhlh.', 'll.l.'],
     mango: ['heaven', '다른 동물들을 지키려고 화재경보기를 작동했다면', 1, 'lllh.', 'lhh..'],
   };
+  /* 심판 주제: 사건의 핵심을 한 문장으로, 빈칸 {1}{2}{3} — 기본(base)과 반전(alt)에서 빈칸의 진실이 다르다
+   *  ban = 이 주제를 대놓고(또는 거꾸로) 묻는 말뿌리 — 염라대왕이 막는다 (빈칸 정답 두 버전 모두 포함) */
+  const MAINS = {
+/*MAINS-BEGIN*/
+    phone: { t: "하은이 빠지자 서진은 폰으로 {1} 중이었고, {2}이 하은을 구했으며 사진은 {3} 올렸다.", base: ["119 통화", "낚시꾼들", "하은이 실수로"], alt: ["몰래 녹화", "낚시꾼들", "서진이 놀리려"], ban: ["119", "게시", "녹화", "놀렸", "놀리", "신고", "실수", "올려", "올렸", "올린", "전화", "찍고", "찍던", "찍어", "찍었", "찍은", "촬영", "통화"] },
+    donor: { t: "날짜 지난 음식은 {1} 급식으로 보냈고, 기부금은 {2}이었으며 서류는 {3} 태워졌다.", base: ["박 사장이", "부풀린 금액", "장례 다음 날"], alt: ["아들이 몰래", "집 판 돈", "장례 다음 날"], ban: ["보낸", "보냈", "부풀", "뻥튀기", "아들", "자식", "집을판", "집을팔", "집판", "집팔", "팔아", "팔았"] },
+    bread: { t: "할머니는 매일 {1}에 계산대 밑 컵에 {2}을 넣고 빵을 가져가, 옆집 아이에게 {3} 주었다.", base: ["새벽", "빵값 동전", "공짜로"], alt: ["새벽", "오락실 동전", "돈을 받고"], ban: ["가짜", "공짜", "돈받", "돈은받", "돈을받", "동전", "만원", "무료", "아침값", "오락실", "위조"] },
+    courier: { t: "불은 {1}에서 시작됐고, 할아버지를 먼저 찾은 건 {2}이며, 상금은 {3}로 갔다.", base: ["도윤의 오토바이", "옆방 대학생", "도윤 주머니"], alt: ["다른 승용차", "옆방 대학생", "대학생 병학원비"], ban: ["다른차", "독차지", "발화", "병원비", "불낸", "불냈", "불을낸", "불을냈", "상금", "승용차", "시작됐", "시작된", "시작했", "어디서났", "원인", "주머니", "챙겼", "챙긴"] },
+    leak: { t: "정우현은 {1}에서 빼낸 철근 자료를 {2}에게 보냈고, 계좌의 돈은 {3} 받은 것이다.", base: ["회의실", "기자와 정부 기관", "대출로"], alt: ["회의실", "철근 업체 사장", "협박해서"], ban: ["기관", "기자", "대출", "사장", "신고", "업체", "입막음", "정부", "제보", "퇴직금", "협박"] },
+    son: { t: "준호는 {1} 치료를 끊었고, 연금으로 {2}를 샀으며 유언장 도장은 {3} 찍었다.", base: ["제 판단으로", "자기 차", "준호가 대신"], alt: ["아버지 뜻대로", "휠체어 승합차", "준호가 대신"], ban: ["결정", "내차", "네차", "니차", "뜻대로", "뜻을", "뜻이", "승합차", "싫다", "싫어", "원하", "원하신", "원해", "원했", "자동차", "차를샀", "차샀", "판단", "할부", "휠체어"] },
+    ramen: { t: "사토는 {1} 취한 단골을 가게 밖으로 내보내고, {2}를 불러 {3} 봉지를 들려 보냈다.", base: ["가스불이 위험해", "택시", "국물"], alt: ["봉투를 훔친 뒤", "택시", "국물"], ban: ["가스", "버너", "봉투", "빼갔", "빼낸", "빼냈", "위험", "퇴직금", "훔쳤", "훔치", "훔친"] },
+    jake: { t: "수강료는 {1} 가져갔고, 강사들은 월급을 {2}, 영상 속 할머니는 {3}였다.", base: ["제이크 자신이", "못 받았으며", "돈 주고 쓴 배우"], alt: ["동업자 강 원장이", "못 받았으며", "돈 주고 쓴 배우"], ban: ["가져간", "가져갔", "동업자", "먹튀", "빼돌", "원장", "챙겼", "챙긴", "통장", "횡령"] },
+    volunteer: { t: "봉사단은 도시락을 {1} 돌렸고, 후원금은 {2} 계좌로 받았으며 사고는 {3} 귀갓길에 났다.", base: ["사진 찍는 날만", "대표", "골프 대접"], alt: ["매일 새벽 몰래", "대표", "골프 대접"], ban: ["가끔", "날마다", "매일", "몰래", "문고리", "사진찍는날", "새벽", "월1", "이름없이", "한달"] },
+    bikers: { t: "새벽에 두 라이더는 옆 마을 아이를 {1}, 구급차는 {2} 거리였으며 아이는 {3}.", base: ["병원에 데려갔고", "40분", "살아남았다"], alt: ["치고 달아났고", "40분", "살아남았다"], ban: ["경주", "내기", "달아", "데려", "도망", "레이스", "박았", "뺑소니", "쳤냐", "쳤니", "쳤어", "쳤지", "치었", "태우", "태워", "태웠"] },
+    dog: { t: "보리는 하교하던 아이의 {1} 물고 끌었다. {2} 때문이었고, CCTV엔 {3}만 찍혔다.", base: ["소매만", "후진하는 트럭", "끄는 모습"], alt: ["팔을", "소시지빵", "끄는 모습"], ban: ["간식", "구하", "구해", "구했", "깨물", "물린", "물어", "물었", "빵때", "빵뺏", "빵을", "소매", "소시지", "트럭", "팔물", "팔을", "후진"] },
+    cat: { t: "마시멜로는 {1}를 노렸고, 꽃병은 {2} 깼으며, 금붕어는 마시멜로가 {3}.", base: ["창가 자리", "마시멜로가", "꺼내 죽였다"], alt: ["창가 자리", "옆집 꼬마가", "연못에 옮겼다"], ban: ["금붕어먹", "깨뜨", "깬거", "깼냐", "깼니", "깼어", "깼지", "꼬마가", "누가깼", "먹어치", "물고기먹", "범인", "살려", "살렸", "앞발", "연못", "옮겼", "옮긴", "잡아먹", "죽였", "죽인"] },
+    monkey: { t: "바나는 사육사의 {1}를 훔쳐 탈출했고, 불이 나자 {2} 문을 열었으며 아기 원숭이를 {3}.", base: ["열쇠", "동물 우리", "업고 나왔다"], alt: ["열쇠", "매점 창고", "밀쳐 냈다"], ban: ["구하", "구해", "구했", "매점", "밀었", "밀쳐", "밀쳤", "업고", "업어", "업었", "열어준", "열어줬", "우리를", "우리문", "창고", "풀어준", "풀어줬"] },
+    taxi: { t: "기사는 사흘 동안 {1}. 빈 돈은 {2}이고, 가방은 결국 {3}로 갔다.", base: ["할머니를 찾아다녔다", "택시비로 받은 돈", "경찰서"], alt: ["사기꾼과 흥정했다", "기사가 빼 챙긴 돈", "경찰서"], ban: ["미터기", "빼돌", "빼챙", "찾아다", "찾았", "챙겼", "챙긴", "택시비", "훔쳤", "훔친", "흥정"] },
+    guard: { t: "경비원은 택배 속 {1}을 {2}, 할아버지가 위험하자 {3}.", base: ["인슐린", "냉장고에 보관했고", "사람을 불러 구했다"], alt: ["인슐린", "조카에게 빼돌렸고", "모른 척 방치했다"], ban: ["구조", "구해", "구했", "냉장고", "모른척", "방치", "보관", "빼돌", "열쇠공", "조카"] },
+    florist: { t: "꽃집 사장은 화환을 {1} 가져와 {2}, 가족 없는 장례 꽃값은 {3}.", base: ["허락 없이", "빈소에 다시 바쳤고", "받지 않았다"], alt: ["허락 없이", "새 꽃인 척 팔았고", "구청서 따로 챙겼다"], ban: ["구청", "꽃값", "돈안", "되팔", "바쳤", "바친", "새꽃인척", "섞어", "섞었", "섞은", "안받", "재활용", "챙겼", "팔았"] },
+    nurse: { t: "간호사는 20분간 {1}. 수액을 너무 빠르게 한 건 {2} 쪽이고, 경위서는 {3}.", base: ["심폐소생술을 했다", "보호자", "비워 두었다"], alt: ["옥상에서 통화했다", "간호사", "비워 두었다"], ban: ["cpr", "남자친구", "담배", "살렸", "속도", "수액", "심폐", "옥상", "조절", "주차장", "칼륨", "통화"] },
+    tutor: { t: "강사는 세 학생 학원비를 {1}, 학부모 봉투는 {2}, 장부엔 {3}으로 적었다.", base: ["월급으로 대신 냈고", "돌려주었고", "퇴원"], alt: ["직접 받아 챙겼고", "과외비로 받았고", "퇴원"], ban: ["과외비", "뇌물", "대납", "대신", "돌려주", "돌려준", "돌려줬", "받았어", "빼돌", "월급", "주머니", "챙겼", "챙긴", "촌지", "횡령"] },
+    webtoon: { t: "작가는 {1} 공지를 올렸고, 후원금은 {2} 썼으며, 다친 {3}의 사정은 숨겼다.", base: ["거짓 휴재", "전부 조수 수술비로", "조수"], alt: ["거짓 휴재", "대부분 자기 몫으로", "조수"], ban: ["각서", "먹튀", "보증금", "빼돌", "생활비", "수술비", "자동차", "착복", "할부", "횡령"] },
+    trainer: { t: "트레이너는 영상으로 {1}을 받았고, 보조제는 {2} 팔았고, 회원은 {3} 때문에 다쳤다.", base: ["협찬", "트레이너가 직접", "무리한 무게"], alt: ["협찬", "업자들이 몰래", "업자 보조제"], ban: ["강매", "네가팔", "니가팔", "도용", "무게", "무리", "어지러", "업자", "중량", "직접팔", "판매자"] },
+    pharmacist: { t: "약사는 어르신들 {1}을 공짜로 재 줬고, 얼굴이 붓는다는 말엔 {2}. 약통 {3}은 떼어 뒀다.", base: ["혈압", "독소라고 속였다", "라벨"], alt: ["혈압", "바로 약을 바꿨다", "라벨"], ban: ["거짓말", "독소", "바꾸", "바꾼", "바꿔", "바꿨", "속여", "속였", "속인"] },
+    manager: { t: "매니저는 사생팬을 {1}, 멤버 휴대폰은 {2}, 멤버들 돈은 {3} 넣었다.", base: ["몸으로 막았고", "1년간 가방에 뒀고", "자기 회사 통장에"], alt: ["몸으로 막았고", "1년간 가방에 뒀고", "멤버 이름 적금에"], ban: ["가로챘", "멤버이름", "모아둔", "모아뒀", "법인", "빼돌", "자기이름", "자기회사", "저축", "적금", "횡령"] },
+    landlord: { t: "할머니는 월세를 {1} 안 올렸고, 보증금은 {2}, 보일러 교체를 미룬 건 {3}이다.", base: ["20년간", "트집 잡아 깎았고", "할머니 자신"], alt: ["20년간", "트집 잡아 깎았고", "돈줄 쥔 아들"], ban: ["거부", "거절", "돈줄", "미룬", "미뤄", "미뤘", "아까워", "아까웠", "아들"] },
+    resell: { t: "판매자는 계정 {1}를 돌려 쓰고, 후기 {2}을 가짜로 채웠으며, 연락 온 구매자에겐 {3}.", base: ["일곱 개", "절반", "차단만 해 버렸다"], alt: ["일곱 개", "절반", "제 돈으로 환불했다"], ban: ["내돈", "물어주", "물어준", "물어줬", "자기돈", "제돈", "차단", "환불"] },
+    hiking: { t: "회장은 {1}를 무시하고 산에 올랐고, 회원 {2} 명을 데리고 내려왔으며, 구조 신고는 {3}.", base: ["폭설 경보", "열한", "몇 시간 미뤘다"], alt: ["폭설 경보", "열한", "곧바로 했다"], ban: ["곧바로", "늦게", "늦췄", "몇시간", "미룬", "미뤄", "미뤘", "입맞", "즉시"] },
+    boarder: { t: "미유키는 {1}고 둘러대고 통장을 들고 은행에 {2} 갔고, 하숙비는 {3} 밀려 있었다.", base: ["학교 간다", "출금을 막으러", "석 달"], alt: ["학교 간다", "돈을 다 빼러", "석 달"], ban: ["공범", "넘기러", "넘기려", "막았", "막으러", "막으려", "빼러", "빼려", "인출하러", "인출하려", "일당", "지켰", "지키려", "출금하러", "출금하려"] },
+    potter: { t: "{1} 제자 {2}의 스케치를 베껴 도쿄 전시에 먼저 냈고, 모리는 그 제자의 {3}를 냈다.", base: ["모리 본인이", "태오", "입학원비"], alt: ["선배 제자가", "태오", "입학원비"], ban: ["도용", "베껴", "베꼈", "베끼", "베낀", "선배", "표절", "훔쳐", "훔친"] },
+    surfer: { t: "리엄은 {1} 남자를 밀쳐 {2}를 부러뜨렸고, 그 남자의 병학원비는 {3}.", base: ["음주운전하려던", "코뼈", "몰래 내 줬다"], alt: ["자기를 신고한", "코뼈", "안 냈다"], ban: ["만취", "병원비", "복수", "비자", "신고", "운전", "원한", "음주", "취해", "취했", "치료비"] },
+    antique: { t: "나이절은 할머니들 항아리를 {1}라 속여 싸게 사서 {2}에서 팔았고, 그 돈은 {3} 들어갔다.", base: ["가짜", "런던 경매", "자기 주머니로"], alt: ["가짜", "런던 경매", "할머니들 통장에"], ban: ["독차지", "번돈", "수익", "입금", "챙겨", "챙겼", "챙긴", "통장", "판돈"] },
+    kimjang: { t: "봉순은 {1} 땅을 며느리에게 줬고, 김장 300포기는 {2}. 그날은 {3}를 땠다.", base: ["아들 노름 막으려", "어르신 몫이었다", "연탄난로"], alt: ["계 모임 빚 피해", "식당에 팔렸다", "연탄난로"], ban: ["계모임", "계빚", "곗돈", "나눔", "나눠", "나눴", "노름", "도박", "떼먹", "모임돈", "모임빚", "식당", "지원금", "팔린", "팔아", "팔았"] },
+    wedding: { t: "신랑이 축의금을 {1}로 빼돌리자 세 사람이 가방째 빼내 {2}에게 보냈고, 신랑은 {3}.", base: ["캐리어", "신부 어머니", "공항에서 잡혔다"], alt: ["캐리어", "자기들 한패", "공항에서 잡혔다"], ban: ["같은편", "공범", "남의이름", "돌려드", "돌려주", "돌려준", "돌려줬", "신부어머", "신부엄마", "신부에게", "신부쪽", "신부한테", "장모", "차명", "한패", "한편"] },
+    treasure: { t: "금괴는 {1}였고, 수술비 {2}은 병원에 갔고, 다친 이장을 보고 셋은 {3}.", base: ["가짜 납덩이", "3천만 원", "촬영만 했다"], alt: ["가짜 납덩이", "3천만 원", "구하러 뛰어들었다"], ban: ["구하", "구해", "구했", "들어올", "뛰어들", "바위", "살렸", "살리", "찍었", "찍으", "촬영", "카메라"] },
+    nightshop: { t: "한 달 전 강도는 {1}였고, 창고엔 {2}이 있었으며, 새벽 불은 {3} 났다.", base: ["꾸민 가짜", "석유통", "사장이 질러서"], alt: ["꾸민 가짜", "석유통", "낡은 콘센트에서"], ban: ["누전", "방화", "불낸", "불냈", "불붙였", "불을낸", "전기", "지르", "지른", "질렀", "콘센트", "타이머"] },
+    yeontan: { t: "연탄은 할아버지를 막으려 {1}을 숨겼고, 그날 밤 할아버지를 보고 {2}, 그 뒤엔 {3}.", base: ["신발", "계속 짖었고", "발 위에 엎드렸다"], alt: ["신발", "짖지 않았고", "벤치 밑으로 갔다"], ban: ["발위", "벤치", "불렀", "안짖", "엎드", "외면", "짖고", "짖어", "짖었", "짖은", "짖지"] },
+    choco: { t: "초코는 지갑을 {1} 숨겼다 돌려줬고, 관리인이 잘리자 {2}. {3}은 진짜 찾았다.", base: ["가방에서 훔쳐", "모른 척했다", "토끼 인형"], alt: ["소매치기보다 먼저", "범인을 쫓았다", "토끼 인형"], ban: ["도둑", "모른척", "범인", "소매치기", "숨겼", "숨긴", "쫓아", "쫓았", "훔쳐", "훔쳤", "훔친"] },
+    boss: { t: "두목은 생선을 {1}에게 날랐고, {2} 사장 손을 할퀴었고, 큰비에 새끼들을 {3}.", base: ["얼룩이 새끼", "배수구 지키려", "천막에 올렸다"], alt: ["얼룩이 새끼", "겁주려 깊게", "밀어냈다"], ban: ["겁주", "구해", "구했", "밀어", "밀어냈", "배수구", "살렸", "옮겨", "옮겼", "천막", "판자"] },
+    mochi: { t: "모찌는 하은의 {1}을 날렸고, 아랫집 앵무새를 {2}, 다리는 {3} 절었다.", base: ["논문 파일", "직접 사냥했고", "꾀병으로"], alt: ["논문 파일", "끝까지 지켰고", "길고양이에게 물려"], ban: ["구했", "길고양", "길냥", "꾀병", "물렸", "물린", "사냥", "살렸", "잡아먹", "지켜", "지켰"] },
+    kkambo: { t: "깜보는 점퍼 아저씨가 훔친 지갑을 {1}, 지붕에서 {2} 버티다 {3}에 던졌다.", base: ["도로 낚아챘고", "경찰이 올 때까지", "경찰 모자"], alt: ["넘겨받았고", "경찰이 갈 때까지", "경찰 모자"], ban: ["갈때까지", "같은편", "건네", "공범", "낚아채", "낚아챘", "넘겨받", "넘겨줬", "넘겼", "떠나길", "빼앗", "뺏었", "뺏은", "올때까지", "한팀", "한패", "한편"] },
+    mango: { t: "망고는 {1}를 몰래 샀고, 일요일마다 {2} 경보기를 눌렀고, 알바 둘은 {3} 잘렸다.", base: ["바나나 우유", "케이크 먹으려", "누명을 써서"], alt: ["바나나 우유", "토끼들 지키려", "동물을 때려"], ban: ["걷어찼", "괴롭혔", "구하려", "누명", "덮어씌", "때려", "때렸", "때린", "발로찼", "지키려", "케이크", "케익", "학대"] },
+/*MAINS-END*/
+  };
   function withTopics(c) {
     const t = TOPICS[c.id];
     if (!t) return c;
@@ -1973,7 +2036,9 @@
     const side = {};
     c.facts.forEach((f, i) => { side[f.id] = w[i] === 'h' ? 'heaven' : w[i] === 'l' ? 'hell' : null; });
     // 판결 조건: 충족하면 그 쪽(type), 아니면 반대쪽. 반전 시나리오여도 같은 조건으로 판단한다
-    return { ...c, cond: { type, text }, level, side };
+    const mn = MAINS[c.id];
+    const main = mn ? { t: mn.t, fill: c.twist ? mn.alt : mn.base, ban: mn.ban } : null;
+    return { ...c, cond: { type, text }, level, side, main };
   }
 
   const GAME = { twistRate: 0.5 }; // 관리자 페이지(config/game)에서 바뀔 수 있음
@@ -2797,7 +2862,7 @@
       ? `${c.members.map((m) => m.name).join(', ')}. ${['', '하나', '둘', '셋', '넷'][c.members.length] || c.members.length + '명'}이 함께 왔소`
       : c.species ? `${c.name}, ${c.age} ${c.species}` : `${c.name}, ${c.age}세${c.lang === 'ja' ? ', 일본에서 온 자' : c.lang === 'en' ? ', 미국에서 온 자' : ''}`;
     return c.cond
-      ? `${who}. 사인은 ${c.cause}.\n${c.cond.type === 'hell' ? '지옥' : '천국'}으로 보낼 조건을 전하겠소. 심문해서 가려내시오.`
+      ? `${who}. 사인은 ${c.cause}.\n심판할 주제를 전하겠소. 빈칸을 채워 진실을 가려내시오.`
       : `${who}. 사인은 ${c.cause}.\n${c.death}`;
   }
 
@@ -2807,19 +2872,20 @@
     const who = c.group ? c.members.map((m) => m.name).join('·') : c.name;
     const B = $('#topic-board');
     B.innerHTML = `<span class="who">📜 ${esc(who)} · 사인: ${esc(c.cause)}<span class="lv">${'★'.repeat(c.level || 2)}${'☆'.repeat(3 - (c.level || 2))}</span></span>`
-      + `<div class="claim ${c.cond.type}"><small>${c.cond.type === 'hell' ? '🔥 지옥으로 보낼 조건' : '☁ 천국으로 보낼 조건'} — 아니면 ${c.cond.type === 'hell' ? '☁ 천국' : '🔥 지옥'}</small>${esc(c.cond.text)}</div>`
+      + (c.main
+        ? `<div class="claim main"><small>⚖ 심판 주제 — 빈칸은 질문 2번마다 까마귀가 하나씩 연다 (3개 중 2개까지)</small><span id="main-text"></span></div>`
+        : `<div class="claim ${c.cond.type}"><small>${c.cond.type === 'hell' ? '🔥 지옥으로 보낼 조건' : '☁ 천국으로 보낼 조건'} — 아니면 ${c.cond.type === 'hell' ? '☁ 천국' : '🔥 지옥'}</small>${esc(c.cond.text)}</div>`)
       + '<div class="pend"><span class="pl">☁ 천국</span><div class="track"><i class="mid"></i><i class="needle" id="pend-needle"></i><span class="pop" id="pend-pop"></span></div><span class="pr">지옥 🔥</span></div>'
       + '<div class="pend-cap" id="pend-cap">진실의 추 — 대답에 따라 기운다</div>';
     $('#crow-say').hidden = true;
     B.hidden = false;
     B.style.animation = 'none'; void B.offsetWidth; B.style.animation = '';
-    renderPend();
+    renderPend(); renderMain();
   }
 
   /* ── 진실의 추: -100(지옥) ~ 0(수평) ~ +100(천국) ──
-   *  대답 한 번마다 delta만큼 움직인다. 드러난 정황은 그 정황의 무게 쪽으로(TOPICS 추 무게),
-   *  거짓말은 망자에게 유리한 쪽으로 속여 밀고(까마귀 단서와 어긋나면 들통나 반대로), 잡담·얼버무림은 거의 안 움직인다.
-   *  그래서 한 번 크게 기울어도 다른 질문에 다시 꺾일 수 있고, 마지막 기울기가 늘 정답인 것은 아니다 */
+   *  대답 한 번마다 delta만큼 움직인다. 드러난 정황은 그 정황의 무게 쪽으로(TOPICS 추 무게), 상관없는 질문은 거의 안 움직인다.
+   *  미끼 정황(작은 흠·겉치레)엔 반대로 꺾일 수 있어서, 한두 개만 보고 판결하면 틀릴 수 있다 */
   const PEND = { fact: 22, lie: 14, idle: 3, truthMul: 1.5 };
   const pendSide = (b) => (b > 0 ? `☁ 천국 쪽 ${b}` : b < 0 ? `🔥 지옥 쪽 ${-b}` : '수평');
   function pendMove(delta, q, why, kind) {
@@ -2852,13 +2918,8 @@
       let d = 0;
       for (const f of newFacts) d += sign(sideOf(f.id)) * PEND.fact || ((f.id.charCodeAt(1) % 2 ? 1 : -1) * 4);
       pendMove(d * (truth ? PEND.truthMul : 1), q, newFacts.map((f) => f.note).join(' / '), 'fact');
-    } else if (r.lie === true) {
-      const sd = sign(sideOf(r.fid));
-      const f = S.c.facts.find((x) => x.id === r.fid);
-      if (f && S.clues.has(f.id)) pendMove(sd * PEND.lie, q, `까마귀 단서 「${f.tag}」와 어긋난 거짓말`, 'caught'); // 들통 → 진실 쪽으로
-      else pendMove(-(sd || (S.c.truth === 'hell' ? -1 : 1)) * PEND.lie, q, f ? `거짓말 (진실: ${f.note})` : '거짓말', 'lie'); // 속아서 반대로
     } else {
-      pendMove(Math.round((Math.random() * 2 - 1) * PEND.idle), q, '얼버무림·맥락 없는 질문', 'idle');
+      pendMove(Math.round((Math.random() * 2 - 1) * PEND.idle), q, '이번 일과 상관없는 질문', 'idle');
     }
   }
   // 판결 뒤: 왜 이 기울기가 됐는지 — 결정적 질문과 흔들린 순간
@@ -2871,34 +2932,55 @@
     const key = by(p.history.filter((h) => big(h) && h.delta * dir > 0));
     const trap = by(p.history.filter((h) => big(h) && h.delta * dir < 0));
     const met = c.truth === c.cond?.type;
-    return [c.cond ? `${c.cond.type === 'hell' ? '🔥 지옥 조건' : '☁ 천국 조건'} 「${c.cond.text}」 → ${met ? '충족' : '불충족'} (${V[c.truth]})` : '',
+    return [c.main ? `⚖ 심판 주제의 진실: ${mainFilled(c)}` : '',
+      c.cond ? `${c.cond.type === 'hell' ? '🔥 지옥 조건' : '☁ 천국 조건'} 「${c.cond.text}」 → ${met ? '충족' : '불충족'} (${V[c.truth]})` : '',
       `⚖ 진실의 추 마지막: ${pendSide(p.balance)}`,
       key ? `결정적 질문 「${key.q}」 → ${key.why}` : '',
       trap ? `흔들린 순간 「${trap.q}」 → ${trap.why}` : ''].filter(Boolean).join('\n');
   }
 
-  /* ── 까마귀의 단서: 모래시계가 닳을수록 까마귀가 아직 안 나온 정황 하나를 물어 온다 (확인 전 단서) ──
-   *  망자가 그 일을 인정하면 ✔, 거짓말로 부정하면 ✖ (어긋남 — 추도 진실 쪽으로) */
-  const clueSteps = () => { // 쉬운 사건: 첫 질문 뒤부터 / 보통: 2개 쓴 뒤부터 / 어려움: 3개 쓴 뒤·마지막에만
-    const m = S.qMax, lv = S.c?.level || 2;
-    const steps = lv === 1 ? [m - 1, m - 3, 0] : lv === 2 ? [m - 2, m - 4, 0] : [m - 3, 0];
-    return [...new Set(steps)].filter((x) => x >= 0).sort((a, b) => b - a);
-  };
-  async function maybeCrowClue() {
-    const step = clueSteps().find((x) => S.qLeft <= x && !S.clueAt.has(x));
-    if (step == null) return;
-    S.clueAt.add(step);
-    const pool = S.c.facts.filter((f) => !S.revealed.has(f.id) && !S.clues.has(f.id));
-    if (!pool.length) return;
-    const liars = pool.filter((f) => f.lie);
-    const f = pick(liars.length ? liars : pool); // 망자가 둘러댈 만한 정황 우선 → 대조할 거리
-    S.clues.add(f.id);
-    S.crowTalkUntil = performance.now() + 1800; SFX.hint();
-    await banner(`🪶 까마귀가 단서를 물어 왔다!<small>${esc(f.tag)}</small>`, 'blue', 1500);
-    addTag(f, 'clue');
-    chatAdd('fact', `🪶 까마귀의 단서: 「${f.tag}」 — 망자에게 물어서 말이 맞는지 대조해 보라.`);
+  /* ── 심판 주제의 빈칸: 질문(모래시계) 2개를 쓸 때마다 까마귀가 빈칸 하나를 물어 와 연다 — 3개 중 2개까지만 ── */
+  const BLANK_EVERY = 2, BLANK_MAX = 2;
+  function renderMain(justOpened = -1) {
+    const m = S.c?.main, el = $('#main-text');
+    if (!m || !el) return;
+    el.innerHTML = esc(m.t).replace(/\{(\d)\}/g, (_, k) => {
+      const i = +k - 1;
+      return S.opened.has(i) ? `<span class="blank open${i === justOpened ? ' just' : ''}">${esc(m.fill[i])}</span>` : '<span class="blank">？？？</span>';
+    });
   }
-  const clueTag = (id) => document.querySelector(`.ftag.clue[data-fid="${id}"]`);
+  async function maybeOpenBlank() {
+    const m = S.c?.main;
+    if (!m || S.opened.size >= BLANK_MAX || S.qAsked % BLANK_EVERY !== 0) return;
+    const closed = [0, 1, 2].filter((i) => !S.opened.has(i));
+    const i = pick(closed);
+    S.opened.add(i);
+    S.crowTalkUntil = performance.now() + 1800; SFX.hint();
+    await banner(`🪶 까마귀가 빈칸 하나를 물어 왔다!<small>「${esc(m.fill[i])}」</small>`, 'blue', 1500);
+    renderMain(i);
+    chatAdd('fact', `🪶 심판 주제의 빈칸이 열렸다: 「${m.fill[i]}」${S.opened.size >= BLANK_MAX ? ' — 남은 빈칸은 직접 심문으로 가려내라.' : ''}`);
+  }
+  const mainFilled = (c) => (c.main ? c.main.t.replace(/\{(\d)\}/g, (_, k) => `「${c.main.fill[+k - 1]}」`) : '');
+
+  /* ── 염라대왕: 심판 주제를 대놓고(또는 거꾸로) 묻는 질문은 막는다 ──
+   *  공통 금지어(천국·지옥·죄·일부러…) + 사건마다 빈칸 정답(두 버전 모두)과 그 말뿌리. 어느 말 때문에 걸렸는지는 알려 주지 않는다.
+   *  경고 2번까지는 봐주고, 3번째부터는 경고마다 모래시계 1개를 거둔다 (빈칸 열기엔 세지 않음) */
+  const GLOBAL_BAN = ['천국', '지옥', '죄를', '죄가', '죄지', '무죄', '유죄', '벌받', '벌을받', '처벌', '착한', '착해', '착하', '나쁜', '나빠', '나쁘', '판결', '심판', '일부러', '고의', '선행', '악행', '좋은사람', '나쁜사람', 'heaven', 'hell'];
+  const banNorm = (q) => String(q || '').toLowerCase().replace(/[\s.,!?~…·'"“”‘’()[\]{}:;\-_/\\]+/g, '');
+  function isDirect(q) {
+    const n = banNorm(q);
+    if (!n) return false;
+    return GLOBAL_BAN.some((w) => n.includes(w)) || (S.c?.main?.ban || []).some((w) => w && n.includes(w));
+  }
+  function yeomraWarn() {
+    S.warns = (S.warns || 0) + 1;
+    const fine = S.warns > 2 && S.qLeft > 0;
+    if (fine) { S.qLeft--; renderHUD(); }
+    SFX.thunder?.();
+    $('#ym-count').textContent = fine ? `경고 ${S.warns}번째 — 벌로 모래시계 1개를 거둔다!` : `경고 ${S.warns}번째${S.warns === 2 ? ' — 한 번 더 어기면 모래시계를 거둔다' : ''}`;
+    chatAdd('sys', `👑 염라대왕: "직접적인 주제에 대해서는 질문할 수 없다!"${fine ? ' — 모래시계 −1' : ''}`);
+    $('#yeomra-dlg').showModal();
+  }
 
   // 창 크기가 바뀌면 떠 있는 말풍선 위치를 다시 맞춘다
   addEventListener('resize', () => { for (const w of ['reaper', 'sinner']) { const el = $(BUBBLES[w]); if (!el.hidden) placeBubble(el, w); } });
@@ -2983,17 +3065,8 @@
     // 압박 단계 = 정곡을 찌른 화제 수. 높을수록 '질문과 관련된' 속얘기를 더 털어놓는다 (엉뚱한 단서는 절대 안 흘림)
     const P = Math.min(S.fearUsed?.size || 0, 2);
     const best = scored[0];
+    // 새 규칙: 망자는 무조건 진실만 말한다 (거짓말·얼버무림 없음). 다만 묻지 않은 건 먼저 말하지 않는다
     if (best) {
-      if (!truth && !best.again && P === 0 && Math.random() < 0.2) {
-        // 압박이 없으면 가끔은 맞는 질문에도 입을 다문다 → 사신의 감으로 같은 방향을 다시 파게 유도
-        return { reply: pick(c.evasive), factIds: [], mood: 'nervous', hint: best.f.kw[0], near: best.f.id, by: best.f.by ?? 0, lie: null };
-      }
-      // 거짓말: 지옥행은 자주, 천국행은 가끔(남을 감싸거나 자책). 압박이 높을수록, 이미 한 번 속인 화제일수록 덜 속인다
-      const lieP = (c.truth === 'hell' ? 0.4 : 0.18) * [0.4, 0.8, 1.15][(c.level || 2) - 1] * (1 - 0.3 * P) * (S.lied?.has(best.f.id) ? 0.5 : 1); // 쉬운 사건일수록 덜 속인다
-      if (!truth && !best.again && best.f.lie && Math.random() < lieP) {
-        S.lied.add(best.f.id);
-        return { reply: best.f.lie, factIds: [], mood: c.truth === 'hell' ? 'smug' : 'nervous', by: best.f.by ?? 0, lie: true, fid: best.f.id };
-      }
       const re = c.lang === 'ja' ? 'さっきも言っただろ。(아까도 말했잖아.) ' : c.lang === 'en' ? 'Like I said— (아까 말했듯이—) ' : c.species ? '' : pick(['아까도 말씀드렸잖아요… ', '또요? ', '…같은 얘기예요. ']);
       let reply = (best.again ? re : '') + best.f.a;
       const ids = [best.f.id];
@@ -3005,19 +3078,14 @@
       }
       return { reply, factIds: ids, mood: best.f.mood || 'calm', by: best.f.by ?? 0, lie: false };
     }
-    if (truth) {
-      // 진실의 시간: 관계없는 질문에도 거짓·얼버무림 없이 정직하게 답한다
-      const sound = { 강아지: '끼잉', 고양이: '냐앙', 원숭이: '우끼' }[c.species];
-      const honest = sound ? `${sound}… (거짓말을 못 하겠어… 그건 정말 나랑 상관없는 일이야.)`
-        : c.lang === 'ja' ? '…嘘はつけない。それは俺とは関係ない。(거짓말은 못 하겠군. 그건 나와 관계없어.)'
-        : c.lang === 'en' ? "…I can't lie right now. That has nothing to do with me. (지금은 거짓말을 못 하겠어. 그건 나랑 상관없어.)"
-        : '…거짓 없이 말하자면, 그건 저와 관계없는 일입니다.';
-      return { reply: honest, factIds: [], mood: 'calm', by: S.speaker || 0, lie: false };
-    }
-    // 빗나간 질문: 얼버무리고, 사신의 감(키워드 하나)으로 방향만 살짝 알려 준다
-    const left = c.facts.filter((f) => !S.revealed.has(f.id));
-    const hint = left.length ? nextFacts(1)[0]?.kw[0] : null;
-    return { reply: pick(c.evasive), factIds: [], mood: 'nervous', hint, by: c.group ? Math.floor(Math.random() * c.members.length) : 0, lie: null };
+    // 빗나간 질문: 거짓 없이 '관계없는 얘기'라고 답하고, 사신의 감(키워드 하나)으로 방향만 살짝 알려 준다
+    const sound = { 강아지: '끼잉', 고양이: '냐앙', 원숭이: '우끼' }[c.species];
+    const honest = sound ? `${sound}… (${pick(['그건 이번 일이랑 상관없는 얘기야.', '음… 그건 잘 모르겠어. 정말이야.', '그건 내가 겪은 일이 아니야.'])})`
+      : c.lang === 'ja' ? pick(['それは今回のことと関係ない。(그건 이번 일과 관계없어.)', 'それは知らない。本当だ。(그건 몰라. 정말이야.)'])
+      : c.lang === 'en' ? pick(["That's got nothing to do with it. (그건 이번 일이랑 상관없어.)", "I honestly don't know. (정말 모르겠어.)"])
+      : pick(['그건 이번 일과는 상관없는 얘기예요.', '음… 그건 정말 모르겠어요. 거짓말 아니에요.', '그건 제가 겪은 일이 아니라서요.']);
+    const hint = nextFacts(5).map((f) => f.kw.find((k) => [...k].length >= 2 && !isDirect(k)) || f.kw.find((k) => !isDirect(k))).find(Boolean) || null; // 금지어가 아닌, 되도록 두 글자 이상 키워드
+    return { reply: honest, factIds: [], mood: 'calm', hint, by: c.group ? Math.floor(Math.random() * c.members.length) : 0, lie: null };
   }
 
   function speechRule(c) {
@@ -3044,10 +3112,10 @@
       ...c.facts.map((f) => `${f.id}${c.group ? `(${c.members[f.by ?? 0].name})` : ''}: ${f.a}`),
       '규칙:',
       `1. ${speechRule(c)} 1~3문장, 캐릭터 말투로.`,
-      '2. 사신의 질문과 직접 관련된 정황만 드러낸다(한 번에 1개, 많아야 2개). 질문과 관계없는 정황은 절대 먼저 꺼내지 말고, 관련 없으면 얼버무린다. 단, 정황을 드러낼 땐 그 정황의 핵심(일부러였는지, 누가 피해를 봤는지, 누구를 위한 일이었는지)을 흐리지 말고 분명히 말한다.',
+      '2. 사신의 질문과 직접 관련된 정황만 드러낸다(한 번에 1개, 많아야 2개). 질문과 관계없는 정황은 절대 먼저 꺼내지 말고, 관련 없으면 "그건 이번 일과 상관없다"고 솔직히 말한다. 단, 정황을 드러낼 땐 그 정황의 핵심(일부러였는지, 누가 피해를 봤는지, 누구를 위한 일이었는지)을 흐리지 말고 분명히 말한다.',
       `3. ${style}`,
       '4. 천국/지옥 여부를 직접 말하지 않는다. 게임·규칙·AI에 대한 메타 발언을 하지 않는다.',
-      `5. 거짓말을 할 수 있다. ${c.truth === 'hell' ? '불리한 질문엔 자주 거짓말한다.' : '남을 감싸거나 자책하려고 가끔 거짓말한다.'} 거짓을 말했다면 "lie":true로 표시하고, 그 정황은 factIds에 넣지 않는다.`,
+      '5. 무조건 진실만 말한다. 거짓말·얼버무림·말 돌리기 금지. "lie"는 늘 false.',
       `6. 출력은 JSON 하나만: {"reply":"대사","factIds":["f1"],"lie":false,"mood":"calm|nervous|crying|angry|smug"${c.group ? ',"speaker":0' : ''}}${c.group ? ' (speaker는 대답한 망자 번호)' : ''}`,
     ].join('\n');
   }
@@ -3208,7 +3276,7 @@
     if (!cm || S.phase !== 'ask' || S.busy || S.qLeft <= 0) { hideSuggest(); return; }
     const asked = S.askedQ || new Set();
     // 처음 뽑힌 질문 중 아직 안 물은 것 + 모자라면 풀에서 채움
-    const fresh = (q) => !asked.has(qNorm(q.text));
+    const fresh = (q) => !asked.has(qNorm(q.text)) && !isDirect(q.text);
     const list = [...(cm.picked || []).filter(fresh)];
     for (const q of cm.list) { if (list.length >= 3) break; if (fresh(q) && !list.includes(q)) list.push(q); }
     if (!list.length) { hideSuggest(); return; }
@@ -3224,10 +3292,9 @@
 
   /* ── 판결 버튼 / 최후의 변론 선택 (패널 안에서) ── */
   function setVerdictButtons() {
-    $('#verdict').innerHTML = '<button type="button" class="px-btn heaven" id="heaven-btn">☁ 천국</button><button type="button" class="px-btn hell" id="hell-btn">🔥 지옥</button><button type="button" class="px-btn truthbtn" id="truth-btn">⚖ 진실만을 말하게 한다</button>';
+    $('#verdict').innerHTML = '<button type="button" class="px-btn heaven" id="heaven-btn">☁ 천국</button><button type="button" class="px-btn hell" id="hell-btn">🔥 지옥</button>';
     $('#heaven-btn').addEventListener('click', () => judge('heaven'));
     $('#hell-btn').addEventListener('click', () => judge('hell'));
-    $('#truth-btn').addEventListener('click', useTruth);
     renderHUD();
   }
   function askPleaChoice(v, style) {
@@ -3246,7 +3313,7 @@
     $('#title-ui').hidden = true; $('#tag-reaper').hidden = false;
     $('#chat').innerHTML = '';
     window.HGDB?.startRun();
-    chatAdd('sys', '📜 무대 위쪽의 판결 조건(🔥 지옥 조건 또는 ☁ 천국 조건)을 망자가 충족했는지 심문해 가려내라. ⚖ 진실의 추는 대답마다 기울지만, 거짓말에 속을 수도 있다.\n🪶 모래시계가 닳을수록 까마귀가 단서를 물어 온다 — 망자의 말과 대조하라. [⚖ 진실만을 말하게 한다]는 게임 중 단 1번.');
+    chatAdd('sys', '📜 무대 위쪽 ⚖ 심판 주제의 빈칸 3개가 이 망자의 진실이다. 망자는 무조건 진실만 말하지만, 주제를 대놓고(거꾸로도) 물으면 👑 염라대왕이 막는다.\n🪶 질문 2번마다 까마귀가 빈칸 하나를 연다(3개 중 2개까지). 남은 하나는 주변 정황을 캐물어 가려내라.');
     nextCase();
   }
 
@@ -3274,7 +3341,7 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, clues: new Set(), clueAt: new Set(), speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
+    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, opened: new Set(), warns: 0, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
     endTruth();
     S.caseNo++;
     hideBubbles(); clearTags(); hideSuggest(); setVerdictButtons();
@@ -3302,6 +3369,7 @@
   async function ask(q) {
     q = String(q || '').trim();
     if (!q || S.busy || S.phase !== 'ask' || S.qLeft <= 0) return;
+    if (isDirect(q)) { yeomraWarn(); return; } // 심판 주제를 대놓고 묻는 질문 — 망자에게 닿지 않는다
     hideSuggest(); $('#hunch').hidden = true;
     const truth = S.truthOn; // [진실만을 말하게 한다]를 쓴 직후의 질문 한 번
     S.qAsked++;
@@ -3328,13 +3396,7 @@
       const f = S.c.facts.find((x) => x.id === id);
       if (!f) continue;
       newFacts.push(f);
-      const ct = clueTag(f.id);
-      if (ct) { ct.classList.remove('contra'); ct.classList.add('ok'); ct.title = f.note; chatAdd('fact', `✔ 까마귀 단서 「${f.tag}」 — 망자도 인정했다: ${f.note}`); }
-      else { addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`); }
-    }
-    if (r.lie === true && r.fid && clueTag(r.fid)) {
-      clueTag(r.fid).classList.add('contra');
-      chatAdd('fact', `✖ 까마귀 단서 「${S.c.facts.find((x) => x.id === r.fid)?.tag}」와 망자의 말이 어긋난다! 거짓말일지도…`);
+      addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`);
     }
     weighAnswer(r, q, newFacts, truth);
     if (!r.factIds?.length && r.hint) { chatAdd('sys', `💭 사신의 감: "${r.hint}" 쪽을 파고들어 보자…`); showHunch(r.hint); }
@@ -3350,7 +3412,7 @@
       chatAdd('fact', '⏳ 아픈 곳을 찔렀다! 망자가 움찔한다 — 모래시계 +1');
       await sleep(500);
     }
-    await maybeCrowClue(); // 모래시계가 닳을수록 까마귀가 단서를 물어 온다
+    await maybeOpenBlank(); // 질문 2개를 쓸 때마다 까마귀가 심판 주제의 빈칸 하나를 연다 (최대 2개)
     S.busy = false;
     if (S.qLeft <= 0) { renderHUD(); await banner('모래시계가 다 떨어졌다!<small>이제 판결을 내려라</small>', 'red', 1400); }
     renderHUD(); renderCommunity();
