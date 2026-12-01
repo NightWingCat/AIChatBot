@@ -248,8 +248,23 @@
     .topic-board .lv { color: #ffe27a; margin-left: 6px; letter-spacing: 1px; }
     .topic-board .claim.main { font-size: clamp(14px, 1.55vw, 22px); }
     .blank { display: inline-block; min-width: 3.2em; margin: 0 2px; padding: 0 6px; color: #8fe3ff; background: rgba(0, 0, 0, .55); box-shadow: inset 0 -3px 0 #8fe3ff; letter-spacing: 1px; }
-    .blank.open { color: #fff6d6; background: rgba(255, 211, 90, .22); box-shadow: inset 0 -3px 0 var(--gold); }
+    .blank.fixed { color: #fff6d6; background: rgba(255, 211, 90, .16); box-shadow: inset 0 -3px 0 #a07a20; }
+    .blank.slot { pointer-events: auto; cursor: pointer; font: inherit; border: 0; animation: slotpulse 1.6s ease-in-out infinite; }
+    .blank.slot.filled { color: #fff; background: rgba(143, 227, 255, .25); animation: none; }
+    .blank.slot.drop { background: rgba(255, 211, 90, .45); }
+    .blank.slot.ok { box-shadow: inset 0 -3px 0 #4ade80; }
     .blank.just { animation: blankopen .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes slotpulse { 50% { box-shadow: inset 0 -3px 0 #8fe3ff, 0 0 10px rgba(143, 227, 255, .6); } }
+    .cards { flex: none; padding: 6px 8px 8px; background: #0f1422; border-left: 3px solid #8fe3ff; }
+    .cards .lbl { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; color: #8fe3ff; margin-bottom: 5px; }
+    .cards .tray { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; }
+    .wcard { font-family: 'Jua', sans-serif; font-size: 15.5px; padding: 4px 10px; color: #0c1424; background: #eaf6ff; border: 0; cursor: grab;
+      box-shadow: 0 -2px 0 0 #3a6ea8, 0 2px 0 0 #3a6ea8, -2px 0 0 0 #3a6ea8, 2px 0 0 0 #3a6ea8, 3px 3px 0 0 rgba(0,0,0,.5); animation: tagpop .3s steps(3) both; }
+    .wcard.sel { background: #ffe27a; transform: translateY(-3px); box-shadow: 0 -2px 0 0 #a07a20, 0 2px 0 0 #a07a20, -2px 0 0 0 #a07a20, 2px 0 0 0 #a07a20, 0 0 12px #ffd35a; }
+    .wcard.used { opacity: .3; }
+    .wcard.fake { cursor: not-allowed; text-decoration: line-through; color: #8a7f8f; background: #2a2230; box-shadow: none; }
+    .wcard.fake::after { content: ' 헛소문'; font-size: .75em; color: #ff6a4a; text-decoration: none; display: inline-block; margin-left: 4px; }
+    .cards .check { font-size: 13px; padding: 3px 8px; }
     @keyframes blankopen { 0% { transform: rotateX(90deg); filter: brightness(2); } 100% { transform: none; filter: none; } }
     .yeomra { text-align: center; max-width: 440px; border-color: #ff4d3a; }
     .yeomra .king { font-family: 'Jua', sans-serif; font-size: 42px; line-height: 1; filter: drop-shadow(0 0 10px rgba(255, 77, 58, .8)); }
@@ -387,6 +402,10 @@
       <h2>🔥 심문 <span class="side-auth"><small class="engine-tag" id="engine-tag"></small>
         <a id="admin-link" href="admin.html" class="px-btn icon-btn" hidden>🛠 관리자</a>
         <button type="button" id="login-btn" class="px-btn gold icon-btn login">G 구글 로그인</button></span></h2>
+      <div class="cards" id="cards" hidden>
+        <div class="lbl"><span>🃏 단어 카드 — 카드를 고른 뒤 무대 위 빈칸을 누르세요 (끌어다 놓아도 됨)</span><button type="button" class="px-btn check" id="check-btn">🔍 진실 확인 ⏳1</button></div>
+        <div class="tray" id="tray"></div>
+      </div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="truth-next" id="truth-next" hidden>⚖ <b>진실만을 말하라</b> — 이번 질문 한 번은 무엇을 묻든 진실만 답한다. 신중하게!</div>
       <div class="suggest" id="suggest" hidden>
@@ -512,10 +531,12 @@
     <div class="dlg px-box">
       <h2 style="color:var(--gold)">? 플레이 방법</h2>
       <ol class="help-list">
-        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 전하면, 무대 위쪽에 <b>⚖ 심판 주제</b> 한 문장이 뜹니다. 문장엔 <b style="color:#8fe3ff">빈칸 3개</b>가 있고, 그 빈칸이 이 망자의 진실입니다.</li>
+        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 전하면, 무대 위쪽에 <b>⚖ 심판 주제</b> 한 문장이 뜹니다. 몇 칸은 비어 있고(<b style="color:#8fe3ff">？？？</b>), 그 빈칸이 이 망자의 진실입니다.</li>
+        <li><b>🃏 단어 카드</b> — 심문 패널 맨 위에 빈칸에 들어갈 후보 카드가 있습니다. 칸마다 <b>진짜 하나, 그럴듯한 가짜 하나</b>가 섞여 있고 어느 칸 것인지도 알려 주지 않습니다. 망자에게 물어 진실을 알아낸 뒤, 카드를 고르고 빈칸을 눌러 채우세요(끌어다 놓아도 됨). 채운 칸을 다시 누르면 카드가 돌아옵니다.</li>
+        <li><b>🔍 진실 확인</b> — 빈칸을 다 채우면 모래시계 1개로 <b>몇 칸이 맞았는지</b>만 알 수 있습니다(어느 칸인지는 안 알려 줌). 진실이 완성되면 그에 맞게 천국·지옥을 선고하세요.</li>
         <li><b>망자는 무조건 진실만</b> 말합니다. 거짓말도 얼버무림도 없습니다. 다만 묻지 않은 건 먼저 말하지 않고, 상관없는 질문엔 "상관없다"고 솔직히 답합니다.</li>
         <li><b style="color:#ff6a4a">👑 염라대왕의 금지</b> — 심판 주제를 <b>대놓고 묻거나 거꾸로 묻는 것</b>은 안 됩니다(천국·지옥·죄·일부러 같은 말, 빈칸의 답을 바로 찌르는 말). 어기면 경고가 뜨고, 세 번째부터는 경고마다 모래시계 1개를 잃습니다. 주변 정황을 캐물어 스스로 가려내세요.</li>
-        <li><b>🪶 빈칸 열기</b> — 질문 2번마다 까마귀가 빈칸 하나를 물어 와 엽니다. 3개 중 <b>2개까지만</b> 열리니, 마지막 하나는 심문으로 알아내야 합니다.</li>
+        <li><b>🪶 까마귀</b> — 질문 2번마다 가짜 카드 하나를 <b>헛소문</b>으로 지워 줍니다. 단, 마지막 한 칸의 판단은 늘 사신의 몫입니다(어려운 사건일수록 도움이 적음).</li>
         <li><b>⚖ 진실의 추</b> — 대답마다 ☁ 천국 / 🔥 지옥 쪽으로 움직입니다(+/− 표시). 작은 흠이나 겉치레 정황엔 반대로 꺾일 수 있으니, 빈칸과 정황을 함께 보고 판단하세요. 판결 뒤엔 심판 주제의 진실과 결정적 질문을 알려 줍니다.</li>
         <li><b>★ 난이도</b> — 처음 세 망자는 쉬움(★, 반전 없음), 다음 셋은 보통(★★), 일곱 번째부터는 어려움(★★★: 단체·외국인 망자, 반전이 잦고 빈칸 중 결정적인 칸이 하나뿐)입니다.</li>
         <li>질문은 <b>채팅으로 직접</b> 씁니다. 질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 태그</b>로 붙습니다.</li>
@@ -2037,7 +2058,7 @@
     c.facts.forEach((f, i) => { side[f.id] = w[i] === 'h' ? 'heaven' : w[i] === 'l' ? 'hell' : null; });
     // 판결 조건: 충족하면 그 쪽(type), 아니면 반대쪽. 반전 시나리오여도 같은 조건으로 판단한다
     const mn = MAINS[c.id];
-    const main = mn ? { t: mn.t, fill: c.twist ? mn.alt : mn.base, ban: mn.ban } : null;
+    const main = mn ? { t: mn.t, fill: c.twist ? mn.alt : mn.base, other: c.twist ? mn.base : mn.alt, ban: mn.ban } : null;
     return { ...c, cond: { type, text }, level, side, main };
   }
 
@@ -2873,14 +2894,14 @@
     const B = $('#topic-board');
     B.innerHTML = `<span class="who">📜 ${esc(who)} · 사인: ${esc(c.cause)}<span class="lv">${'★'.repeat(c.level || 2)}${'☆'.repeat(3 - (c.level || 2))}</span></span>`
       + (c.main
-        ? `<div class="claim main"><small>⚖ 심판 주제 — 빈칸은 질문 2번마다 까마귀가 하나씩 연다 (3개 중 2개까지)</small><span id="main-text"></span></div>`
+        ? `<div class="claim main"><small>⚖ 심판 주제 — 빈칸에 맞는 단어 카드를 넣어 진실을 완성하라</small><span id="main-text"></span></div>`
         : `<div class="claim ${c.cond.type}"><small>${c.cond.type === 'hell' ? '🔥 지옥으로 보낼 조건' : '☁ 천국으로 보낼 조건'} — 아니면 ${c.cond.type === 'hell' ? '☁ 천국' : '🔥 지옥'}</small>${esc(c.cond.text)}</div>`)
       + '<div class="pend"><span class="pl">☁ 천국</span><div class="track"><i class="mid"></i><i class="needle" id="pend-needle"></i><span class="pop" id="pend-pop"></span></div><span class="pr">지옥 🔥</span></div>'
       + '<div class="pend-cap" id="pend-cap">진실의 추 — 대답에 따라 기운다</div>';
     $('#crow-say').hidden = true;
     B.hidden = false;
     B.style.animation = 'none'; void B.offsetWidth; B.style.animation = '';
-    renderPend(); renderMain();
+    renderPend(); setupCards(c);
   }
 
   /* ── 진실의 추: -100(지옥) ~ 0(수평) ~ +100(천국) ──
@@ -2932,33 +2953,120 @@
     const key = by(p.history.filter((h) => big(h) && h.delta * dir > 0));
     const trap = by(p.history.filter((h) => big(h) && h.delta * dir < 0));
     const met = c.truth === c.cond?.type;
-    return [c.main ? `⚖ 심판 주제의 진실: ${mainFilled(c)}` : '',
+    return [c.main ? `⚖ 심판 주제의 진실: ${mainFilled(c)}` : '', cardResult(c),
       c.cond ? `${c.cond.type === 'hell' ? '🔥 지옥 조건' : '☁ 천국 조건'} 「${c.cond.text}」 → ${met ? '충족' : '불충족'} (${V[c.truth]})` : '',
       `⚖ 진실의 추 마지막: ${pendSide(p.balance)}`,
       key ? `결정적 질문 「${key.q}」 → ${key.why}` : '',
       trap ? `흔들린 순간 「${trap.q}」 → ${trap.why}` : ''].filter(Boolean).join('\n');
   }
 
-  /* ── 심판 주제의 빈칸: 질문(모래시계) 2개를 쓸 때마다 까마귀가 빈칸 하나를 물어 와 연다 — 3개 중 2개까지만 ── */
-  const BLANK_EVERY = 2, BLANK_MAX = 2;
-  function renderMain(justOpened = -1) {
+  /* ── 빈칸 카드 맞추기 ──
+   *  두 버전에서 진실이 갈리는 빈칸(결정적 빈칸)마다 카드 2장: 이 망자의 진실 + 다른 버전의 그럴듯한 가짜. 섞어서, 어느 빈칸 것인지도 안 알려 줌
+   *  두 버전이 같은 빈칸은 처음부터 채워 둔다. 유저는 망자의 (진실한) 대답을 근거로 카드를 골라 빈칸을 채운다
+   *  🪶 까마귀: 질문 2번마다 가짜 카드 하나를 '헛소문'으로 지워 준다 — 단, 마지막 한 칸의 판단은 늘 유저 몫
+   *  🔍 진실 확인: 모래시계 1개로 '몇 칸이 맞았는지'만 알려 준다 (어느 칸인지는 안 알려 줌) */
+  const decisive = (m) => [0, 1, 2].filter((i) => m.fill[i] !== m.other[i]);
+  function setupCards(c) {
+    const m = c.main;
+    $('#cards').hidden = !m;
+    if (!m) return;
+    const cards = [];
+    for (const i of decisive(m)) {
+      cards.push({ id: `${i}t`, text: m.fill[i], blank: i, real: true });
+      cards.push({ id: `${i}f`, text: m.other[i], blank: i, real: false });
+    }
+    Object.assign(S, { cards: shuffle(cards), slots: {}, sel: null, struck: 0 });
+    renderCards(); renderMain();
+  }
+  function renderMain(just = -1) {
     const m = S.c?.main, el = $('#main-text');
     if (!m || !el) return;
+    const dec = decisive(m);
     el.innerHTML = esc(m.t).replace(/\{(\d)\}/g, (_, k) => {
       const i = +k - 1;
-      return S.opened.has(i) ? `<span class="blank open${i === justOpened ? ' just' : ''}">${esc(m.fill[i])}</span>` : '<span class="blank">？？？</span>';
+      if (!dec.includes(i)) return `<span class="blank fixed">${esc(m.fill[i])}</span>`;
+      const card = S.cards.find((x) => x.id === S.slots[i]);
+      return `<button type="button" class="blank slot${card ? ' filled' : ''}${i === just ? ' just' : ''}" data-i="${i}">${card ? esc(card.text) : '？？？'}</button>`;
+    });
+    el.querySelectorAll('.slot').forEach((b) => {
+      b.addEventListener('click', () => clickSlot(+b.dataset.i));
+      b.addEventListener('dragover', (e) => { e.preventDefault(); b.classList.add('drop'); });
+      b.addEventListener('dragleave', () => b.classList.remove('drop'));
+      b.addEventListener('drop', (e) => { e.preventDefault(); b.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain'); if (id) placeCard(id, +b.dataset.i); });
     });
   }
-  async function maybeOpenBlank() {
+  function renderCards() {
+    const used = new Set(Object.values(S.slots));
+    $('#tray').innerHTML = S.cards.map((x) => `<button type="button" class="wcard${x.struck ? ' fake' : ''}${used.has(x.id) ? ' used' : ''}${S.sel === x.id ? ' sel' : ''}" data-id="${x.id}" draggable="${!x.struck}"${x.struck ? ' disabled' : ''}>${esc(x.text)}</button>`).join('');
+    $('#tray').querySelectorAll('.wcard').forEach((b) => {
+      b.addEventListener('click', () => { if (S.phase !== 'ask') return; S.sel = S.sel === b.dataset.id ? null : b.dataset.id; SFX.blip?.(1.2); renderCards(); });
+      b.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', b.dataset.id); S.sel = b.dataset.id; });
+    });
+    updateCheckBtn();
+    keepChatBottom();
+  }
+  function updateCheckBtn() {
     const m = S.c?.main;
-    if (!m || S.opened.size >= BLANK_MAX || S.qAsked % BLANK_EVERY !== 0) return;
-    const closed = [0, 1, 2].filter((i) => !S.opened.has(i));
-    const i = pick(closed);
-    S.opened.add(i);
+    if (!m) return;
+    const full = decisive(m).every((i) => S.slots?.[i]);
+    $('#check-btn').disabled = S.busy || S.phase !== 'ask' || S.qLeft <= 0 || !full;
+    $('#check-btn').title = full ? '모래시계 1개로 몇 칸이 맞았는지 확인' : '빈칸을 모두 채우면 확인할 수 있다';
+  }
+  function placeCard(id, i) {
+    if (S.phase !== 'ask') return;
+    const card = S.cards.find((x) => x.id === id);
+    if (!card || card.struck) return;
+    for (const k of Object.keys(S.slots)) if (S.slots[k] === id) delete S.slots[k]; // 다른 칸에 있던 카드면 옮김
+    S.slots[i] = id; S.sel = null;
+    SFX.tag();
+    renderMain(i); renderCards();
+  }
+  function clickSlot(i) {
+    if (S.phase !== 'ask') return;
+    if (S.sel) placeCard(S.sel, i);
+    else if (S.slots[i]) { delete S.slots[i]; renderMain(); renderCards(); } // 빈 손으로 누르면 카드를 패로 돌려보냄
+    else toast('먼저 아래 심문 패널에서 단어 카드를 고르세요');
+  }
+  // 질문 2번마다 까마귀가 가짜 카드 하나를 지운다 (결정적 빈칸 수 − 1장까지 — 마지막 판단은 유저 몫)
+  async function maybeStrikeFake() {
+    const m = S.c?.main;
+    if (!m || S.qAsked % 2 !== 0 || S.struck >= decisive(m).length - 1) return;
+    const fakes = S.cards.filter((x) => !x.real && !x.struck);
+    if (!fakes.length) return;
+    const f = pick(fakes);
+    f.struck = true; S.struck++;
+    for (const k of Object.keys(S.slots)) if (S.slots[k] === f.id) delete S.slots[k];
     S.crowTalkUntil = performance.now() + 1800; SFX.hint();
-    await banner(`🪶 까마귀가 빈칸 하나를 물어 왔다!<small>「${esc(m.fill[i])}」</small>`, 'blue', 1500);
-    renderMain(i);
-    chatAdd('fact', `🪶 심판 주제의 빈칸이 열렸다: 「${m.fill[i]}」${S.opened.size >= BLANK_MAX ? ' — 남은 빈칸은 직접 심문으로 가려내라.' : ''}`);
+    await banner(`🪶 까마귀: 「${esc(f.text)}」는 헛소문이오!<small>그 카드는 지웠소</small>`, 'blue', 1500);
+    chatAdd('fact', `🪶 까마귀: 「${f.text}」는 헛소문이오 — 카드를 지웠다.`);
+    renderMain(); renderCards();
+  }
+  // 🔍 진실 확인: 모래시계 1개 → 몇 칸이 맞았는지만
+  async function checkTruth() {
+    const m = S.c?.main;
+    if (!m || S.busy || S.phase !== 'ask' || S.qLeft <= 0) return;
+    const dec = decisive(m);
+    if (!dec.every((i) => S.slots[i])) return;
+    S.busy = true; S.qLeft--; renderHUD(); SFX.glass();
+    const right = dec.filter((i) => { const x = S.cards.find((c) => c.id === S.slots[i]); return x && x.real && x.blank === i; }).length;
+    S.checks = (S.checks || 0) + 1;
+    const all = right === dec.length;
+    await banner(all ? `🔍 빈칸 ${dec.length}개 모두 진실!<small>이제 판결을 내려라</small>` : `🔍 빈칸 ${dec.length}개 중 ${right}개가 진실<small>어느 칸인지는 스스로 가려내라</small>`, all ? 'blue' : '', 1500);
+    chatAdd('fact', all ? `🔍 진실 확인: 빈칸 ${dec.length}개가 모두 맞다 — 진실이 완성됐다.` : `🔍 진실 확인: 빈칸 ${dec.length}개 중 ${right}개가 맞다.`);
+    if (all) document.querySelectorAll('#main-text .slot').forEach((b) => b.classList.add('ok'));
+    S.busy = false;
+    if (S.qLeft <= 0) await banner('모래시계가 다 떨어졌다!<small>이제 판결을 내려라</small>', 'red', 1400);
+    renderHUD(); renderCards();
+  }
+  $('#check-btn').addEventListener('click', checkTruth);
+  // 판결 뒤: 내가 채운 빈칸 결과
+  function cardResult(c) {
+    const m = c.main;
+    if (!m || !S.cards?.length) return '';
+    const dec = decisive(m);
+    const right = dec.filter((i) => { const x = S.cards.find((k) => k.id === S.slots[i]); return x && x.real && x.blank === i; }).length;
+    const filled = dec.filter((i) => S.slots[i]).length;
+    return `🃏 내가 채운 빈칸: ${filled ? `${right}/${dec.length}칸 맞음` : '채우지 않음'}`;
   }
   const mainFilled = (c) => (c.main ? c.main.t.replace(/\{(\d)\}/g, (_, k) => `「${c.main.fill[+k - 1]}」`) : '');
 
@@ -3211,6 +3319,7 @@
       tb.textContent = S.truthOn ? '⚖ 다음 대답은 진실만을 말한다' : S.truthUsed ? '⚖ 진실만을 말하게 한다 (사용함)' : '⚖ 진실만을 말하게 한다 (게임 중 1번)';
     }
     $('#ask-input').placeholder = S.phase === 'title' ? '심판 시작을 눌러 주세요' : S.qLeft <= 0 ? '모래시계가 다 떨어졌다 — 판결을 내려라' : S.truthOn ? '⚖ 진실만을 말한다 — 가장 확인하고 싶은 것을 신중하게' : '망자에게 직접 물어볼 질문을 쓰세요';
+    updateCheckBtn?.();
     keepChatBottom(); // 입력창이 나타나며 채팅창이 줄어도 최신 메시지 유지
   }
   // 채팅창 자동 스크롤: 새 메시지가 오면 맨 아래로. 떠오른 질문·진실 안내가 나타나 채팅창이 줄어들어도
@@ -3313,7 +3422,7 @@
     $('#title-ui').hidden = true; $('#tag-reaper').hidden = false;
     $('#chat').innerHTML = '';
     window.HGDB?.startRun();
-    chatAdd('sys', '📜 무대 위쪽 ⚖ 심판 주제의 빈칸 3개가 이 망자의 진실이다. 망자는 무조건 진실만 말하지만, 주제를 대놓고(거꾸로도) 물으면 👑 염라대왕이 막는다.\n🪶 질문 2번마다 까마귀가 빈칸 하나를 연다(3개 중 2개까지). 남은 하나는 주변 정황을 캐물어 가려내라.');
+    chatAdd('sys', '📜 무대 위쪽 ⚖ 심판 주제의 빈칸(？？？)이 이 망자의 진실이다. 망자는 무조건 진실만 말하지만, 주제를 대놓고(거꾸로도) 물으면 👑 염라대왕이 막는다.\n🃏 단어 카드(진짜·가짜 섞임)로 빈칸을 채워라. 🪶 질문 2번마다 까마귀가 가짜 하나를 지워 주고, 🔍 진실 확인(⏳1)으로 몇 칸이 맞았는지 알 수 있다.');
     nextCase();
   }
 
@@ -3341,11 +3450,11 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, opened: new Set(), warns: 0, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
+    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, cards: [], slots: {}, sel: null, struck: 0, checks: 0, warns: 0, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
     endTruth();
     S.caseNo++;
     hideBubbles(); clearTags(); hideSuggest(); setVerdictButtons();
-    $('#topic-board').hidden = true;
+    $('#topic-board').hidden = true; $('#cards').hidden = true;
     $('#stage-wrap').classList.toggle('group', members.length > 1);
     const tagS = $('#tag-sinner');
     tagS.hidden = false;
@@ -3412,7 +3521,7 @@
       chatAdd('fact', '⏳ 아픈 곳을 찔렀다! 망자가 움찔한다 — 모래시계 +1');
       await sleep(500);
     }
-    await maybeOpenBlank(); // 질문 2개를 쓸 때마다 까마귀가 심판 주제의 빈칸 하나를 연다 (최대 2개)
+    await maybeStrikeFake(); // 질문 2번마다 까마귀가 가짜 카드 하나를 '헛소문'으로 지운다
     S.busy = false;
     if (S.qLeft <= 0) { renderHUD(); await banner('모래시계가 다 떨어졌다!<small>이제 판결을 내려라</small>', 'red', 1400); }
     renderHUD(); renderCommunity();
