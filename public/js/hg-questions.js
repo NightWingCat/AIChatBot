@@ -50,14 +50,21 @@ export async function recordQuestion({ stage, stageTitle, text }) {
   });
 }
 
-// 이 망자에게 쌓인 질문 중 n개: 추천 수 상위 절반 + 나머지는 무작위 (내가 처음 물은 질문은 빼고)
+// 이 망자에게 쌓인 질문 중 n개
+//  · 사신들이 실제로 던진 질문(uid ≠ system)을 우선: 많이 물은 순으로 앞쪽 절반 + 나머지는 무작위
+//  · 사신 질문이 n개가 안 되면, 시스템이 미리 깔아 둔 질문(system: true — 사신 이름 없음)으로 채운다 (많이 쓰인 순)
+//  · 내가 처음 물은 질문은 빼고 보여 준다
 export async function questionsFor(stage, n = 3) {
   const snap = await getDocs(query(collection(db, 'questions'), where('stage', '==', String(stage)), where('hidden', '==', false), limit(80)));
   const me = user()?.uid;
-  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((q) => q.text && q.uid !== me);
-  list.sort((a, b) => (b.count || 0) - (a.count || 0));
-  const top = list.slice(0, Math.ceil(n / 2));
-  const rest = list.slice(top.length);
+  const all = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((q) => q.text && q.uid !== me);
+  const byCount = (a, b) => (b.count || 0) - (a.count || 0);
+  const people = all.filter((q) => !q.system).sort(byCount);
+  const system = all.filter((q) => q.system).sort(byCount);
+  const top = people.slice(0, Math.ceil(n / 2));
+  const rest = people.slice(top.length);
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  return { total: list.length, picked: [...top, ...rest].slice(0, n), pool: list };
+  const picked = [...top, ...rest].slice(0, n);
+  for (const q of system) { if (picked.length >= n) break; picked.push(q); }
+  return { total: all.length, picked, pool: [...people, ...system] };
 }

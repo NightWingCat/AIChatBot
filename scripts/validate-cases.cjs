@@ -132,68 +132,30 @@ if (!process.argv[2]) {
   }
   console.log(`판결 조건: 지옥 ${types.hell} · 천국 ${types.heaven} / 난이도 ★ ${levels[1]} · ★★ ${levels[2]} · ★★★ ${levels[3]}`);
   for (const lv of [1, 2, 3]) if (levels[lv] < 6) errors.push(`난이도 ${lv} 사건이 너무 적음 (${levels[lv]}개)`);
-  // 심판 주제(MAINS): 빈칸 {1}{2}{3}, 기본·반전 채움 각 3개(10자 이하), 결정적 빈칸 수(★ 2 · ★★ 1~2 · ★★★ 1), 금지 말뿌리
-  const ma = html.indexOf('/*MAINS-BEGIN*/'), mb = html.indexOf('/*MAINS-END*/');
-  const MAINS = ma < 0 ? {} : eval('({' + html.slice(ma + 15, mb) + '})');
+  // 사건별 규칙(RULES): 지옥 조건 · 직접 묻기 금지어 · 소환 때 사인 이야기 · 시스템 추천 질문
+  const ra = html.indexOf('/*RULES-BEGIN*/'), rb = html.indexOf('/*RULES-END*/');
+  const RULES = ra < 0 ? {} : eval('({' + html.slice(ra + 15, rb) + '})');
+  const GLOBAL = ['천국', '지옥', '죄를', '죄가', '무죄', '유죄', '처벌', '착한', '나쁜', '판결', '심판', '일부러', '고의'];
+  const norm = (q) => String(q || '').toLowerCase().replace(/[\s.,!?~…·'"“”‘’()[\]{}:;\-_/\\]+/g, '');
+  const FORMS = (k) => [`${k} 얘기 좀 해 봐`, `${k}는 어떻게 된 거야?`, `${k} 왜 그랬어?`];
   for (const c of cases) {
-    const err = (m) => errors.push(`[main:${c.id}] ${m}`);
-    const m = MAINS[c.id];
-    if (!m) { err('심판 주제 없음'); continue; }
-    if (typeof m.t !== 'string' || !['{1}', '{2}', '{3}'].every((k) => m.t.split(k).length === 2)) err('t에 {1}{2}{3}가 한 번씩');
-    for (const w of ['base', 'alt']) {
-      if (!Array.isArray(m[w]) || m[w].length !== 3 || m[w].some((x) => typeof x !== 'string' || !x || [...x].length > 10)) { err(`${w} 빈칸 3개(각 1~10자)`); continue; }
-      const filled = m.t.replace(/\{(\d)\}/g, (_, k) => m[w][+k - 1]);
-      if ([...filled].length > 64) err(`${w} 채운 문장이 너무 김 (${[...filled].length}자)`);
-    }
-    const lv = TOPICS[c.id]?.[2];
-    const dec = [0, 1, 2].filter((i) => m.base?.[i] !== m.alt?.[i]).length;
-    if (lv === 1 && dec !== 2) err(`★ 사건은 결정적 빈칸 2개 (지금 ${dec})`);
-    if (lv === 2 && (dec < 1 || dec > 2)) err(`★★ 사건은 결정적 빈칸 1~2개 (지금 ${dec})`);
-    if (lv === 3 && dec !== 1) err(`★★★ 사건은 결정적 빈칸 1개 (지금 ${dec})`);
-    if (!Array.isArray(m.ban) || !m.ban.length || m.ban.some((x) => typeof x !== 'string' || x.length < 2 || x !== x.toLowerCase() || /\s/.test(x))) err('ban: 2자 이상 소문자·띄어쓰기 없는 말뿌리 목록');
-    // 빈칸마다 보기: 결정적 빈칸은 미끼 2개(10자 이하, 진짜 두 버전과 다름), 미리 채운 칸은 없음
-    if (!Array.isArray(m.decoys) || m.decoys.length !== 3) err('decoys: 빈칸 3개 각각의 미끼 목록 필요');
-    else [0, 1, 2].forEach((i) => {
-      const dz = m.decoys[i] || [], isDec = m.base?.[i] !== m.alt?.[i];
-      if (isDec && (dz.length !== 2 || dz.some((x) => typeof x !== 'string' || !x || [...x].length > 10 || x === m.base[i] || x === m.alt[i] || dz.filter((y) => y === x).length > 1))) err(`빈칸 ${i + 1}: 미끼 2개(1~10자, 진짜와 다르게)`);
-      if (!isDec && dz.length) err(`빈칸 ${i + 1}: 미리 채운 칸엔 미끼 없음`);
-    });
-    // 판가름 정황에 금지어 없이 닿을 수 있는지: 사실마다 금지어에 안 걸리는 키워드가 하나 이상
-    for (const f of c.facts) if ((f.kw || []).every((k) => (m.ban || []).some((b) => k.includes(b) || b.includes(k)))) err(`${f.id}의 키워드가 모두 금지어에 걸림 — 물어볼 길이 없음`);
-  }
-  console.log(`심판 주제 ${Object.keys(MAINS).length}개`);
-  // 증언(B안): 주제 문장의 마디마다 증언 문장이 '~다.'로 자연스럽게 끝나는지 (참·거짓 두 버전 모두)
-  {
-    const gi = html.indexOf('  const toSentence'), gj = html.indexOf('  function setupTestimonies', gi);
-    const toSentence = new Function(html.slice(gi, gj) + '; return toSentence;')();
-    for (const c of cases) {
-      const m = MAINS[c.id]; if (!m) continue;
-      for (const seg of m.t.split(/(?<=[,.])\s+/)) for (const w of ['base', 'alt']) {
-        const t = toSentence(seg.replace(/\{(\d)\}/g, (_, k) => m[w][+k - 1]));
-        if (!/다\.$/.test(t)) errors.push(`[testi:${c.id}] 증언 문장이 '~다.'로 안 끝남: ${t}`);
-      }
+    const err = (m) => errors.push(`[rule:${c.id}] ${m}`);
+    const r = RULES[c.id];
+    if (!r) { err('규칙 없음'); continue; }
+    if (typeof r.cond !== 'string' || !/판단되면$/.test(r.cond) || [...r.cond].length > 30) err('cond: "…판단되면"으로 끝, 30자 이하');
+    if (!Array.isArray(r.ban) || r.ban.some((x) => typeof x !== 'string' || x.length < 2 || x !== x.toLowerCase() || /\s/.test(x))) err('ban: 2자 이상 소문자·띄어쓰기 없는 말뿌리');
+    const direct = (q) => { const n = norm(q); return GLOBAL.some((w) => n.includes(w)) || (r.ban || []).some((w) => n.includes(w)); };
+    if (typeof r.death !== 'string' || !r.death) err('death: 소환 때 사인 이야기 필요');
+    else if ((c.lang || c.species) && !/\(.+\)/.test(r.death)) err('death: 외국어·동물은 (한국어 번역) 필요');
+    if (!Array.isArray(r.seeds) || r.seeds.length !== 3) err('seeds: 추천 질문 3개');
+    else r.seeds.forEach((q) => { if (direct(q)) err(`seed가 염라대왕에 걸림: ${q}`); });
+    // 정황마다 금지어에 안 걸리고 물을 키워드가 있어야 (기본·반전)
+    for (const ver of ['기본', '반전']) {
+      const facts = ver === '기본' ? c.facts : c.facts.map((f) => ({ ...f, ...(((ALT || {})[c.id] || {}).facts || {})[f.id] }));
+      for (const f of facts) if (!f.kw.some((k) => [...k].length >= 2 && FORMS(k).every((q) => !direct(q)))) err(`${ver} ${f.id}: 금지어에 안 걸리고 물을 키워드가 없음`);
     }
   }
-  // 염라대왕 검사: 게임의 isDirect·askable 그대로 가져와, 정황마다 자연스럽게 물을 길이 있는지 + 사신의 감 힌트가 막히지 않는지
-  {
-    const grab = (x, y) => { const i = html.indexOf(x), j = html.indexOf(y, i); return html.slice(i, j).replace(/^  const /gm, '  var '); };
-    const ctx = {};
-    const run = new Function('ctx', grab('  const STEM_TAIL', '  const GAME = {') + grab('  const GLOBAL_BAN', '  function yeomraWarn')
-      + '; return { contextStems, isDirect, askable, setS: (v) => { S = v; } }; var S;');
-    const api = run(ctx);
-    const FORMS = (k) => [`${k} 얘기 좀 해 봐`, `${k}는 어떻게 된 거야?`, `${k} 왜 그랬어?`];
-    for (const c of cases) {
-      const mn = MAINS[c.id]; if (!mn) continue;
-      const names = (c.group ? c.members.map((m) => m.name) : [c.name]).flatMap((n) => String(n).split(/\s+/));
-      api.setS({ c: { ...c, main: { ...mn, ctx: [0, 1, 2].map((i) => (mn.base[i] === mn.alt[i] ? [] : api.contextStems(mn.t, i, names))) } } });
-      for (const ver of ['기본', '반전']) {
-        const facts = ver === '기본' ? c.facts : c.facts.map((f) => ({ ...f, ...(((ALT || {})[c.id] || {}).facts || {})[f.id] }));
-        for (const f of facts) {
-          if (!f.kw.some((k) => [...k].length >= 2 && FORMS(k).every((q) => !api.isDirect(q)))) errors.push(`[ask:${c.id}] ${ver} ${f.id}: 자연스럽게 물을 키워드가 없음 (모두 염라대왕에 걸림)`);
-        }
-      }
-    }
-  }
+  console.log(`사건 규칙 ${Object.keys(RULES).length}개`);
 }
 console.log(`${cases.length} cases — heaven ${cases.filter((c) => c.truth === 'heaven').length} / hell ${cases.filter((c) => c.truth === 'hell').length}`);
 if (errors.length) { console.log(errors.join('\n')); process.exit(1); }

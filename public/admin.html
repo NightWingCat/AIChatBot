@@ -77,7 +77,7 @@
       <div class="box">
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">🕯 동료 사신들의 질문</h2>
           <label class="note" style="margin:0"><input type="checkbox" id="g-hidden-only" /> 숨긴 질문만</label></div>
-        <p class="note">사신들이 망자에게 채팅으로 던진 질문(맥락 있는 것만)이 쌓여 같은 망자를 만난 사신에게 추천됩니다. 추천 수 = 이 질문을 던진 사신 수. 숨기면 추천되지 않습니다(복구 가능). 삭제는 되돌릴 수 없습니다.</p>
+        <p class="note">사신들이 망자에게 채팅으로 던진 질문(맥락 있는 것만)이 쌓여 같은 망자를 만난 사신에게 추천됩니다. '시스템'은 처음부터 깔아 둔 기본 질문(사신 이름 없이 보임, 사신들의 질문이 쌓이면 뒤로 밀림). 추천 수 = 이 질문을 던진 사신 수. 숨기면 추천되지 않습니다(복구 가능). 삭제는 되돌릴 수 없습니다.</p>
         <div class="tbl-wrap"><table id="guides"></table></div>
       </div>
 
@@ -170,7 +170,7 @@
         let rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if ($('#g-hidden-only').checked) rows = rows.filter((g) => g.hidden);
         t.innerHTML = '<tr><th>추천 수</th><th>질문</th><th>처음 물은 사신</th><th>망자(스테이지)</th><th>처음</th><th>마지막</th><th>상태</th><th></th></tr>'
-          + (rows.length ? rows.map((g) => `<tr data-id="${esc(g.id)}"><td>${g.count ?? 0}명</td><td class="wrap">${esc(g.text)}</td><td>${esc(g.name)}</td>
+          + (rows.length ? rows.map((g) => `<tr data-id="${esc(g.id)}"><td>${g.count ?? 0}명</td><td class="wrap">${esc(g.text)}</td><td>${g.system ? '<span class="note">시스템</span>' : esc(g.name)}</td>
             <td>「${esc(g.stageTitle)}」 <span class="uid">${esc(g.stage)}</span></td><td>${when(g.createdAt)}</td><td>${when(g.lastAt)}</td>
             <td>${g.hidden ? '<span class="bad">숨김</span>' : '<span class="ok">공개</span>'}</td>
             <td><div class="row"><button class="ghost" data-act="toggle">${g.hidden ? '다시 공개' : '숨기기'}</button><button class="ghost" data-act="del">삭제</button></div></td></tr>`).join('')
