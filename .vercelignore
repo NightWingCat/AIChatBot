@@ -3,3 +3,4 @@ node_modules
 docs
 .env.local
 .env*.local
+.secret
