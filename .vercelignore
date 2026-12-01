@@ -4,3 +4,5 @@ docs
 .env.local
 .env*.local
 .secret
+secret-key
+.firebase

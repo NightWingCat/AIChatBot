@@ -2703,7 +2703,7 @@
       if (!res.ok) throw new Error(`OpenAI ${res.status}`);
       content = (await res.json()).choices?.[0]?.message?.content;
     } else if (serverAI) {
-      const res = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
+      const res = await fetch(`${API_BASE}api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
       if (!res.ok) throw new Error(`server ${res.status}`);
       content = (await res.json()).content;
     } else throw new Error('no-ai');
@@ -2852,6 +2852,8 @@
    * ════════════════════════════════════════════════════════════════ */
   const V = { heaven: '☁ 천국', hell: '🔥 지옥' };
   const SITE = /^https?:/.test(location.protocol) ? location.origin : 'https://hellgate-reaper.vercel.app';
+  // Firebase Hosting은 정적 파일만 올라가므로, AI 심문 API는 Vercel 서버를 부른다
+  const API_BASE = /(\.web\.app|\.firebaseapp\.com)$/.test(location.hostname) ? 'https://hellgate-reaper.vercel.app/' : '';
   function hourglassSVG(full) {
     const f = full ? '#ffd35a' : '#3a2a40', fr = full ? '#f1dca7' : '#6b4f6f';
     return `<svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true" data-full="${full ? 1 : 0}">
@@ -3240,7 +3242,7 @@
     requestAnimationFrame(frame);
     renderHUD();
     chatAdd('sys', '사신이여, 지옥문 앞에 망자들이 줄을 섰다. [▶ 심판 시작]을 눌러라.');
-    try { const r = await fetch('api/config'); if (r.ok) serverAI = !!(await r.json()).ai; } catch { /* 파일로 열었거나 서버 없음 */ }
+    try { const r = await fetch(`${API_BASE}api/config`); if (r.ok) serverAI = !!(await r.json()).ai; } catch { /* 파일로 열었거나 서버 없음 */ }
     renderHUD();
   })();
   </script>

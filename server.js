@@ -15,6 +15,16 @@ const openai = () => (client ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY
 
 const app = express();
 app.use(express.json({ limit: '100kb' }));
+// Firebase Hosting(정적)에 올린 화면이 이 서버의 /api 를 부를 수 있게 허용 (그 외 출처는 막음)
+const CORS_ORIGINS = new Set(['https://kg-jsy-deploy.web.app', 'https://kg-jsy-deploy.firebaseapp.com']);
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && CORS_ORIGINS.has(origin)) {
+    res.set({ 'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.static(path.join(here, 'public')));
 
 app.get('/api/config', (_req, res) => res.json({ ai: hasKey(), model: hasKey() ? MODEL : null }));
