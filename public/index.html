@@ -182,7 +182,9 @@
     /* 로그인 · 랭킹 · 사신 스킨 배지 */
     .skin-badge { display: inline-block; padding: 0 6px; font-size: 13px; line-height: 1.6; white-space: nowrap; }
     .hud-right .skin-badge { margin-right: 6px; }
-    .icon-btn.login { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .side-auth { display: flex; align-items: center; gap: 6px; }
+    .side-auth .icon-btn { font-size: 14px; padding: 3px 9px; text-decoration: none; }
+    .icon-btn.login { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rank-me { background: var(--panel-2, #2a1722); padding: 8px 10px; border-left: 3px solid var(--gold); margin-bottom: 10px; font-size: 16px; }
     .rank-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 0; }
     .rank-list li { display: grid; grid-template-columns: 44px 1fr auto auto; align-items: center; gap: 8px; padding: 5px 8px; background: #160b12; font-size: 16px; }
@@ -299,8 +301,6 @@
           <span id="skin-badge"></span>
           <span id="streak" class="streak"></span>
           <button type="button" id="rank-btn" class="px-btn icon-btn">🏆 랭킹</button>
-          <button type="button" id="login-btn" class="px-btn icon-btn login">G 로그인</button>
-          <a id="admin-link" href="admin.html" class="px-btn icon-btn" hidden>🛠 관리자</a>
           <button type="button" id="sound-btn" class="px-btn icon-btn" aria-label="소리 켜기/끄기">♪ ON</button>
           <button type="button" id="settings-btn" class="px-btn icon-btn">⚙ 설정</button>
         </div>
@@ -329,6 +329,7 @@
               <button type="button" id="start-btn" class="px-btn gold big">▶ 심판 시작</button>
               <button type="button" id="howto-btn" class="px-btn">? 플레이 방법</button>
               <button type="button" id="title-rank-btn" class="px-btn">🏆 사신 랭킹</button>
+              <button type="button" id="title-login-btn" class="px-btn">G 구글 로그인</button>
             </div>
             <p class="my-record" id="my-record" hidden></p>
             <p class="blink">PRESS START</p>
@@ -338,7 +339,9 @@
     </div>
 
     <aside class="side px-box">
-      <h2>🔥 심문 <small class="engine-tag" id="engine-tag"></small></h2>
+      <h2>🔥 심문 <span class="side-auth"><small class="engine-tag" id="engine-tag"></small>
+        <a id="admin-link" href="admin.html" class="px-btn icon-btn" hidden>🛠 관리자</a>
+        <button type="button" id="login-btn" class="px-btn gold icon-btn login">G 구글 로그인</button></span></h2>
       <div class="ledger" id="ledger" hidden></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="truth-next" id="truth-next" hidden>⚖ <b>진실만을 말하라</b> — 이번 질문 한 번은 무엇을 묻든 진실만 답한다. 신중하게!</div>
@@ -3309,7 +3312,9 @@
   }
   function renderAuth() {
     const u = ONLINE.user, b = $('#login-btn');
-    b.textContent = u?.google ? `👤 ${u.name || '사신'}` : 'G 로그인';
+    b.textContent = u?.google ? `👤 ${u.name || '사신'}` : 'G 구글 로그인';
+    b.classList.toggle('gold', !u?.google);
+    $('#title-login-btn').hidden = !!u?.google;
     b.title = u?.google ? '눌러서 로그아웃' : '구글 로그인 — 사신 랭킹 등록 · 길잡이 남기기';
     $('#admin-link').hidden = !ONLINE.admin;
     $('#rank-login').hidden = !!u?.google;
@@ -3404,6 +3409,7 @@
   $('#rank-btn').addEventListener('click', openRanking);
   $('#title-rank-btn').addEventListener('click', openRanking);
   $('#rank-login').addEventListener('click', async () => { await doLogin(); await refreshRanking(); renderRanking(); });
+  $('#title-login-btn').addEventListener('click', () => doLogin());
   $('#login-btn').addEventListener('click', async () => {
     if (ONLINE.user?.google) { if (confirm('로그아웃할까요? 다음 판부터 익명으로 플레이합니다.')) await DBX()?.logout(); }
     else await doLogin();
