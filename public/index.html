@@ -111,7 +111,7 @@
     .stage-wrap { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 84px) * 16 / 9)); overflow: hidden; background: #000; }
     #stage { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
     .name-tag { position: absolute; bottom: 3%; transform: translateX(-50%); font-size: clamp(12px, 1.3vw, 17px); padding: 1px 8px; background: rgba(13,6,16,.85); border: 2px solid var(--line-dim); white-space: nowrap; z-index: 2; }
-    .name-tag.reaper { left: 20%; color: var(--ember); }
+    .name-tag.reaper { left: 25%; color: var(--ember); }
     .name-tag.sinner { left: 62.5%; color: var(--heaven); }
 
     /* ── 말풍선: 말하는 캐릭터의 머리 위를 기준점으로 커진 뒤 글자가 찍힌다 ── */
@@ -230,7 +230,7 @@
       text-shadow: 2px 0 0 #120610, -2px 0 0 #120610, 0 2px 0 #120610, 0 -2px 0 #120610, 2px 2px 0 #120610, -2px -2px 0 #120610, 2px -2px 0 #120610, -2px 2px 0 #120610, 0 0 10px rgba(0,0,0,.8);
     }
     /* 심문 주제 보드: 무대 위쪽에 ☁ 천국 주제 VS 🔥 지옥 주제 */
-    .topic-board { position: absolute; left: 18%; right: 2.5%; top: 2.5%; z-index: 3; pointer-events: none; text-align: center; animation: boardin .45s cubic-bezier(.2, 1.35, .4, 1) both; }
+    .topic-board { position: absolute; left: 17%; right: 17%; top: 2.5%; z-index: 3; pointer-events: none; text-align: center; animation: boardin .45s cubic-bezier(.2, 1.35, .4, 1) both; }
     .topic-board .who { display: inline-block; font-size: clamp(11px, 1.1vw, 15px); color: #ffd35a; background: rgba(12, 4, 16, .78); padding: 1px 10px; margin-bottom: 5px; text-shadow: 1px 1px 0 #000; }
     .topic-board .row { display: flex; align-items: stretch; gap: 6px; }
     .topic-board .side { flex: 1; padding: 5px 8px 6px; font-family: 'Jua', sans-serif; font-size: clamp(14px, 1.6vw, 23px); line-height: 1.25; word-break: keep-all; text-shadow: 2px 2px 0 #000; }
@@ -2019,7 +2019,7 @@
   let ctx = cv.getContext('2d'); // 스프라이트를 그릴 때 잠시 오프스크린으로 바뀜
   ctx.imageSmoothingEnabled = false;
   const W = 320, H = 180;
-  const REAPER_X = 64, SINNER_X = 240, FLOOR_Y = 166, ALLY_X = 24;
+  const REAPER_X = 80, SINNER_X = 240, FLOOR_Y = 166, ALLY_X = 24; // 사신(80)과 망자(240)는 지옥문(x=160)을 사이에 두고 대칭
 
   let alphaMul = 1; // 반투명으로 그릴 때(동료 사신) 잠깐 낮춘다
   function R(x, y, w, h, c, a = 1) { if (a <= 0 || alphaMul <= 0) return; ctx.globalAlpha = a * alphaMul; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; }
@@ -2091,7 +2091,7 @@
     // 걸린 사슬
     for (const cx of [96, 224]) for (let y = 0; y < 46; y += 4) { P(cx, y, 3, 3, '#5d5866'); P(cx + 1, y + 1, 1, 1, '#1a1220'); }
     // 화로 받침
-    for (const bx of [18, 290]) { P(bx - 6, 120, 14, 4, '#4a3a2a'); P(bx - 4, 124, 10, 22, '#3a2c20'); P(bx - 4, 124, 2, 22, '#5a4632'); P(bx - 8, 144, 18, 4, '#2a1f16'); }
+    for (const bx of [18, 302]) { P(bx - 6, 120, 14, 4, '#4a3a2a'); P(bx - 4, 124, 10, 22, '#3a2c20'); P(bx - 4, 124, 2, 22, '#5a4632'); P(bx - 8, 144, 18, 4, '#2a1f16'); }
   }
 
   // 지옥문 문짝 (열림 정도 o: 0~1)
@@ -2537,7 +2537,7 @@
     const gateTarget = e && e.kind === 'hellwin' ? 1 : e && e.kind === 'punish' ? 0.35 : S.phase === 'title' ? 0.12 + 0.05 * Math.sin(t) : 0;
     S.gate += (gateTarget - S.gate) * 0.06;
     if (!IMG.bg || S.phase === 'title') { if (!(S.phase === 'title' && IMG.title)) drawGate(S.gate, t); }
-    drawFlame(18, 121, t); drawFlame(290, 121, t + 1.3);
+    drawFlame(18, 121, t); drawFlame(302, 121, t + 1.3);
     drawEmbers(t, e && (e.kind === 'hellwin' || e.kind === 'punish') ? 3 : 1);
     // 까마귀 (사신의 전령)
     drawBranch();
