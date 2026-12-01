@@ -75,9 +75,9 @@
       </div>
 
       <div class="box">
-        <div class="row" style="justify-content:space-between"><h2 style="margin:0">🕯 동료 사신 길잡이</h2>
-          <label class="note" style="margin:0"><input type="checkbox" id="g-hidden-only" /> 숨긴 글만</label></div>
-        <p class="note">숨기면 다른 사신에게 보이지 않습니다(복구 가능). 삭제는 되돌릴 수 없습니다.</p>
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">🕯 동료 사신들의 질문</h2>
+          <label class="note" style="margin:0"><input type="checkbox" id="g-hidden-only" /> 숨긴 질문만</label></div>
+        <p class="note">사신들이 망자에게 채팅으로 던진 질문(맥락 있는 것만)이 쌓여 같은 망자를 만난 사신에게 추천됩니다. 추천 수 = 이 질문을 던진 사신 수. 숨기면 추천되지 않습니다(복구 가능). 삭제는 되돌릴 수 없습니다.</p>
         <div class="tbl-wrap"><table id="guides"></table></div>
       </div>
 
@@ -124,7 +124,7 @@
     import { firebaseConfig } from './js/firebase-config.js';
 
     // 관리자 판별은 Firestore 보안 규칙이 한다(인증된 관리자 이메일). 이 페이지엔 관리자 이메일을 두지 않고,
-    // 관리자만 읽을 수 있는 조회(숨김 포함 길잡이 목록)가 통과하는지로 화면을 나눈다.
+    // 관리자만 읽을 수 있는 조회(숨김 포함 예전 길잡이 목록)가 통과하는지로 화면을 나눈다.
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -161,25 +161,25 @@
       show('#dash'); loadAll();
     });
 
-    // ── 동료 사신 길잡이: 조회 · 숨김/복구 · 삭제 ──
+    // ── 동료 사신들의 질문: 조회 · 숨김/복구 · 삭제 ──
     async function loadGuides() {
       const t = $('#guides');
       t.innerHTML = '<tr><td class="note">불러오는 중…</td></tr>';
       try {
-        const snap = await getDocs(query(collection(db, 'guides'), orderBy('createdAt', 'desc'), limit(300)));
+        const snap = await getDocs(query(collection(db, 'questions'), orderBy('count', 'desc'), limit(300)));
         let rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if ($('#g-hidden-only').checked) rows = rows.filter((g) => g.hidden);
-        t.innerHTML = '<tr><th>남긴 때</th><th>사신</th><th>망자(스테이지)</th><th>라운드</th><th>길잡이</th><th>상태</th><th></th></tr>'
-          + (rows.length ? rows.map((g) => `<tr data-id="${esc(g.id)}"><td>${when(g.createdAt)}</td><td>${esc(g.name)} ${TIER[g.tier] ? `<span class="note">${TIER[g.tier]}</span>` : ''}</td>
-            <td>「${esc(g.stageTitle)}」 <span class="uid">${esc(g.stage)}</span></td><td>${g.round ?? ''}</td><td class="wrap">${esc(g.text)}</td>
+        t.innerHTML = '<tr><th>추천 수</th><th>질문</th><th>처음 물은 사신</th><th>망자(스테이지)</th><th>처음</th><th>마지막</th><th>상태</th><th></th></tr>'
+          + (rows.length ? rows.map((g) => `<tr data-id="${esc(g.id)}"><td>${g.count ?? 0}명</td><td class="wrap">${esc(g.text)}</td><td>${esc(g.name)}</td>
+            <td>「${esc(g.stageTitle)}」 <span class="uid">${esc(g.stage)}</span></td><td>${when(g.createdAt)}</td><td>${when(g.lastAt)}</td>
             <td>${g.hidden ? '<span class="bad">숨김</span>' : '<span class="ok">공개</span>'}</td>
             <td><div class="row"><button class="ghost" data-act="toggle">${g.hidden ? '다시 공개' : '숨기기'}</button><button class="ghost" data-act="del">삭제</button></div></td></tr>`).join('')
-            : '<tr><td colspan="7" class="note">길잡이가 없습니다.</td></tr>');
+            : '<tr><td colspan="8" class="note">아직 쌓인 질문이 없습니다.</td></tr>');
         t.querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.closest('tr').dataset.id, g = rows.find((x) => x.id === id);
           try {
-            if (b.dataset.act === 'toggle') await updateDoc(doc(db, 'guides', id), { hidden: !g.hidden });
-            else { if (!confirm(`이 길잡이를 삭제할까요? 되돌릴 수 없습니다.\n\n"${g.text}"`)) return; await deleteDoc(doc(db, 'guides', id)); }
+            if (b.dataset.act === 'toggle') await updateDoc(doc(db, 'questions', id), { hidden: !g.hidden });
+            else { if (!confirm(`이 질문을 삭제할까요? 되돌릴 수 없습니다.\n\n"${g.text}"`)) return; await deleteDoc(doc(db, 'questions', id)); }
             loadGuides();
           } catch (e) { alert(`처리 실패: ${e.code || e.message}`); }
         }));

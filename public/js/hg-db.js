@@ -1,10 +1,10 @@
 // 지옥문의 사신 — Firebase 연동 진입점
 // 게임 본문(클래식 스크립트)은 window.HGDB 만 사용한다. 없거나 실패하면 로컬로만 동작.
-//   인증: hg-firebase.js · 사신 이름: hg-profile.js · 진척도/기록: hg-progress.js · 랭킹: hg-ranking.js · 길잡이: hg-guides.js
+//   인증: hg-firebase.js · 사신 이름: hg-profile.js · 진척도/기록: hg-progress.js · 랭킹: hg-ranking.js · 동료 사신들의 질문: hg-questions.js
 import * as FB from './hg-firebase.js';
 import * as Progress from './hg-progress.js';
 import * as Ranking from './hg-ranking.js';
-import * as Guides from './hg-guides.js';
+import * as Questions from './hg-questions.js';
 import * as Profile from './hg-profile.js';
 
 async function safe(fn, fallback = null) {
@@ -34,8 +34,7 @@ window.HGDB = {
   myRank: () => safe(Ranking.myRank),
   submitScore: (s, extra) => safe(() => Ranking.submitScore(s, extra), { saved: false, reason: 'error' }),
 
-  GUIDE_MAX: Guides.GUIDE_MAX,
-  postGuide: (g) => safe(() => Guides.postGuide(g), { saved: false, reason: 'error' }),
-  guidesFor: (stage, n) => safe(() => Guides.guidesFor(stage, n), { total: 0, picked: [] }),
+  recordQuestion: (q) => safe(() => Questions.recordQuestion(q), { saved: false, reason: 'error' }),
+  questionsFor: (stage, n) => safe(() => Questions.questionsFor(stage, n), { total: 0, picked: [], pool: [] }),
 };
 window.dispatchEvent(new Event('hgdb-ready'));

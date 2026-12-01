@@ -193,12 +193,6 @@
     .rank-list .pts { color: var(--gold); }
     .rank-list li.rank-empty { display: block; color: var(--ink-dim); background: none; }
     .rank-result { margin: 8px 0; padding: 8px 10px; background: #160b12; border-left: 3px solid var(--gold); font-size: 16px; }
-    .guide-box { margin: 8px 0; padding: 8px 10px; background: #0f1422; border-left: 3px solid #8fe3ff; }
-    .guide-box .row { margin-top: 4px; flex-wrap: nowrap; }
-    .guide-box input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; background: #070b14; color: var(--ink); border: 2px solid #35507a; }
-    .guide-box .count { color: var(--ink-dim); font-size: 13px; white-space: nowrap; }
-    .bubble.ally { background: #e8f4ff; color: #0c1424; box-shadow: 0 -3px 0 0 #3a6ea8, 0 3px 0 0 #3a6ea8, -3px 0 0 0 #3a6ea8, 3px 0 0 0 #3a6ea8, 0 0 16px rgba(143,227,255,.7); }
-    .bubble.ally::after { box-shadow: 3px 0 0 #3a6ea8, -3px 0 0 #3a6ea8, 0 3px 0 #3a6ea8; }
     .chat { flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; font-size: 16.5px; }
     .chat .m { padding: 5px 8px; max-width: 92%; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
     .chat .m.r { align-self: flex-end; background: #3a1f2a; border-right: 3px solid var(--ember); }
@@ -207,10 +201,11 @@
     .chat .m.fact { align-self: center; color: var(--gold); font-size: 14.5px; }
     .chat .who { display: block; font-size: 13px; opacity: .65; }
     .suggest { flex: none; display: flex; flex-direction: column; gap: 3px; }
-    .suggest .lbl { font-size: 14.5px; color: var(--heaven); animation: blink 1.2s steps(2) 3; }
+    .suggest .lbl { font-size: 14.5px; color: #8fe3ff; }
     .suggest .chips { display: flex; flex-direction: column; gap: 2px; }
     .chip.picked { background: #6b4a00; color: #fff6d6; opacity: 1 !important; }
     .chip { font-size: 15.5px; padding: 6px 11px; text-align: left; animation: tagpop .25s steps(3) both; }
+    .chip .by { display: block; font-size: 12.5px; color: #8fe3ff; opacity: .85; margin-top: 1px; }
     .ask-row { flex: none; display: flex; gap: 4px; align-items: stretch; }
     .ask-row input {
       flex: 1; min-width: 0; background: #0d0610; color: var(--ink); border: 0; padding: 7px 9px; margin: 3px;
@@ -318,7 +313,6 @@
           <div id="topic-board" class="topic-board" hidden></div>
           <div id="bubble-reaper" class="bubble reaper" hidden></div>
           <div id="bubble-sinner" class="bubble sinner" hidden></div>
-          <div id="bubble-ally" class="bubble ally" hidden></div>
           <div id="banner" class="banner" hidden></div>
           <div id="title-ui" class="title-ui">
             <h1>지옥문의 사신</h1>
@@ -343,7 +337,7 @@
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="truth-next" id="truth-next" hidden>⚖ <b>진실만을 말하라</b> — 이번 질문 한 번은 무엇을 묻든 진실만 답한다. 신중하게!</div>
       <div class="suggest" id="suggest" hidden>
-        <span class="lbl">⌛ 떠오른 질문</span>
+        <span class="lbl">🕯 동료 사신들이 이 망자에게 던진 질문 — 눌러서 입력창에 담기</span>
         <div class="chips" id="chips"></div>
       </div>
       <form class="ask-row" id="ask-form">
@@ -372,16 +366,7 @@
       <ul class="runlist" id="r-run"></ul>
       <div class="truth" id="r-truth"></div>
       <div class="rank-result" id="r-rank" hidden></div>
-      <button type="button" class="px-btn gold" id="r-login" hidden>G 구글 로그인하고 랭킹 등록 · 길잡이 남기기</button>
-      <div class="guide-box" id="r-guide">
-        <p class="sub" style="margin:0">🕯 동료 사신에게 길잡이 남기기 — <span id="g-stage"></span></p>
-        <div class="row">
-          <input id="g-text" maxlength="40" autocomplete="off" placeholder="이 망자를 만날 동료 사신에게 한마디 (40자)" />
-          <span class="count" id="g-count">0/40</span>
-          <button type="button" class="px-btn" id="g-send">남기기</button>
-        </div>
-        <p class="sub" id="g-msg" style="margin:4px 0 0"></p>
-      </div>
+      <button type="button" class="px-btn gold" id="r-login" hidden>G 구글 로그인하고 랭킹 등록</button>
       <p class="sub" style="margin:8px 0 0">📤 공유 카드 미리보기</p>
       <div class="share-card" id="r-share"></div>
       <div class="row">
@@ -396,7 +381,7 @@
   <dialog id="name-dlg">
     <form class="dlg px-box" id="name-form" method="dialog">
       <h2 style="color:var(--gold)">☠ 새 사신이여, 이름을 정하라</h2>
-      <p class="sub">지옥문에 처음 온 사신이로군. 랭킹과 길잡이에 이 이름이 새겨진다. 한 번 정하면 바꿀 수 없다.</p>
+      <p class="sub">지옥문에 처음 온 사신이로군. 랭킹과 동료에게 추천되는 질문에 이 이름이 새겨진다. 한 번 정하면 바꿀 수 없다.</p>
       <input id="name-input" maxlength="12" autocomplete="off" placeholder="사신 이름 (2~12자, 한글·영문·숫자)" style="width:100%;font:inherit;font-size:18px;padding:8px 10px;background:#0d0610;color:var(--ink);border:2px solid var(--line)" />
       <p class="sub" id="name-msg" style="margin:6px 0 0;min-height:1.4em"></p>
       <div class="row"><button type="submit" class="px-btn gold" id="name-save">이 이름으로 정하기</button></div>
@@ -462,11 +447,11 @@
         <li><b>까마귀 전령</b>이 망자의 이름과 사인을 짧게 전하면, 무대 위쪽에 <b style="color:#bfe8ff">☁ 천국 주제</b> <b>VS</b> <b style="color:#ffb4a4">🔥 지옥 주제</b>가 뜹니다. <b>둘 중 하나만 진실</b>입니다.</li>
         <li>망자와 대화하며 어느 주제가 진실인지 가려내세요. 드러난 정황은 망자 양옆에 태그로 붙습니다. 증거 개수는 따로 세어 주지 않습니다 — 판단은 사신의 몫.</li>
         <li>망자는 <b>거짓말</b>도 합니다(지옥행은 자주, 천국행은 남을 감싸거나 자책하려 가끔). 말이 앞뒤가 안 맞으면 다시 캐물으세요.</li>
-        <li>질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 대답이 끝나면 지금 상황에 맞는 질문 3개가 바로 떠오릅니다(직접 써도 됩니다).</li>
+        <li>질문은 <b>채팅으로 직접</b> 씁니다(보기 질문은 없습니다). 질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다.</li>
         <li>드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 픽셀 태그</b>로 붙습니다. 모아서 <b style="color:var(--heaven)">천국</b> 또는 <b style="color:var(--hell)">지옥</b>을 선고하세요.</li>
         <li><b>🔒 구글 로그인</b> — 심판을 시작하려면 구글 로그인이 필요합니다. 진척도·판 기록이 계정에 저장됩니다.</li>
         <li><b>🏆 사신 랭킹</b> — 게임 오버 때 연속으로 맞힌 망자 수가 랭킹에 오릅니다(최고 기록만 갱신). 1~3위 사신은 왕관·후광·뿔과 기운으로 외형이 바뀝니다.</li>
-        <li><b>🕯 동료 사신의 길잡이</b> — 게임 오버된 망자에 동료에게 한마디(40자)를 남길 수 있습니다. 다른 사신이 그 망자를 만나면 왼쪽에 반투명한 동료 사신이 나타나 말을 겁니다. 믿을지는 당신의 몫.</li>
+        <li><b>🕯 동료 사신들의 질문</b> — 다른 사신이 이 망자에게 던진 질문 중 맥락 있는 질문이 사신 이름과 함께 쌓입니다. 같은 망자를 만나면 많이 물은 질문과 무작위 질문이 입력창 위에 뜨고, 누르면 입력창에 담겨 고쳐 보낼 수 있습니다. 내 질문도 다른 사신에게 추천됩니다.</li>
         <li><b>🔀 반전 시나리오</b> — 같은 망자를 다시 만나도 속사정이 다를 수 있습니다(절반 확률). 지난번 정답을 믿지 말고 다시 심문하세요.</li>
         <li><b>심판 기준</b> — 천국행도 작은 흠(장난·실수·규정 위반)은 있고, 지옥행도 작은 선행은 있습니다. 가를 것은 <b style="color:var(--hell)">일부러 남을 해치고 뉘우치지 않았는가</b>, <b style="color:var(--heaven)">남을 위해 무언가를 감수했는가</b>입니다.</li>
         <li><b style="color:#8fe3ff">⚖ 진실만을 말하게 한다</b> — 게임 중 단 1번. 결정적인 망자에게 아껴 쓰세요. 다음 질문 한 번은 무엇을 묻든 망자가 거짓말도 얼버무림도 없이 진실만 답합니다.</li>
@@ -2019,7 +2004,7 @@
   let ctx = cv.getContext('2d'); // 스프라이트를 그릴 때 잠시 오프스크린으로 바뀜
   ctx.imageSmoothingEnabled = false;
   const W = 320, H = 180;
-  const REAPER_X = 80, SINNER_X = 240, FLOOR_Y = 166, ALLY_X = 24; // 사신(80)과 망자(240)는 지옥문(x=160)을 사이에 두고 대칭
+  const REAPER_X = 80, SINNER_X = 240, FLOOR_Y = 166; // 사신(80)과 망자(240)는 지옥문(x=160)을 사이에 두고 대칭
 
   let alphaMul = 1; // 반투명으로 그릴 때(동료 사신) 잠깐 낮춘다
   function R(x, y, w, h, c, a = 1) { if (a <= 0 || alphaMul <= 0) return; ctx.globalAlpha = a * alphaMul; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; }
@@ -2556,7 +2541,6 @@
       }
     } else {
       const pun = e && e.kind === 'punish';
-      if (S.ally) drawReaper(ALLY_X, FLOOR_Y, t + 1.7, { skin: S.ally.skin, alpha: 0.5 + 0.12 * Math.sin(t * 2) }); // 길잡이를 남긴 동료 사신(유령)
       drawReaper(REAPER_X, FLOOR_Y, t, pun ? { punished: p > 0.2, chains: p > 0.3, brand: p > 0.5, sink: p * 14 } : { skin: S.skin });
       const members = S.members || [];
       const gx = members.length ? members.reduce((n, m) => n + m.x, 0) / members.length : SINNER_X;
@@ -2615,7 +2599,6 @@
   // 말풍선 기준점 = 말하는 캐릭터의 머리 꼭대기 (320×180 캔버스 좌표)
   function anchorFor(who) {
     if (who === 'reaper') return [REAPER_X, FLOOR_Y - 66];
-    if (who === 'ally') return [ALLY_X, FLOOR_Y - 66];
     const m = (S.members || [])[S.speaker] || { x: SINNER_X, sprite: '' };
     return [m.x, FLOOR_Y - (ANIMALS.has(m.sprite) ? 50 : 62)];
   }
@@ -2626,14 +2609,14 @@
     const [ax, ay] = anchorFor(who);
     const hx = (ax / W) * SW, hy = (ay / H) * SH;
     const w = el.offsetWidth, h = el.offsetHeight;
-    const left = Math.min(Math.max(hx - w * (who === 'reaper' || who === 'ally' ? 0.22 : 0.68), 6), SW - w - 6);
+    const left = Math.min(Math.max(hx - w * (who === 'reaper' ? 0.22 : 0.68), 6), SW - w - 6);
     el.style.left = `${left}px`;
     const board = $('#topic-board'); // 심문 주제 보드 아래로만 띄운다
     const minTop = board.hidden ? 4 : board.offsetTop + board.offsetHeight + 6;
     el.style.top = `${Math.max(minTop, hy - h - SH * 0.08)}px`; // 머리에서 넉넉히 띄워 단서·얼굴을 가리지 않게
     el.style.setProperty('--tailX', `${Math.min(Math.max(hx - left, 14), w - 14)}px`);
   }
-  const BUBBLES = { reaper: '#bubble-reaper', sinner: '#bubble-sinner', crow: '#crow-say', ally: '#bubble-ally' };
+  const BUBBLES = { reaper: '#bubble-reaper', sinner: '#bubble-sinner', crow: '#crow-say' };
   const typing = new Map();
   // 외국어 대사 "原文 (번역)" → 말풍선엔 원문 한 줄(넘치면 …)만 보이고 바로 한국어 번역이 이어진다
   function splitForeign(text) {
@@ -2669,7 +2652,6 @@
     if (who !== 'crow') {
       if (who === 'sinner' && by != null) S.speaker = by;
       $(who === 'reaper' ? '#bubble-sinner' : '#bubble-reaper').hidden = true; // 한 번에 한 명만 말한다
-      if (who !== 'ally') $('#bubble-ally').hidden = true;
       el.classList.toggle('plea', plea);
     } else {
       el.classList.remove('compact');
@@ -2710,7 +2692,7 @@
       el.onclick = finish;
     });
   }
-  function hideBubbles() { for (const id of ['#bubble-reaper', '#bubble-sinner', '#bubble-ally']) { typing.get($(id))?.finish(); $(id).hidden = true; } }
+  function hideBubbles() { for (const id of ['#bubble-reaper', '#bubble-sinner']) { typing.get($(id))?.finish(); $(id).hidden = true; } }
   async function banner(html, cls = '', ms = 1400) {
     const b = $('#banner'); b.className = `banner ${cls}`; b.innerHTML = html; b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
@@ -2857,7 +2839,7 @@
         : '…거짓 없이 말하자면, 그건 저와 관계없는 일입니다.';
       return { reply: honest, factIds: [], mood: 'calm', by: S.speaker || 0, lie: false };
     }
-    // 빗나간 질문: 얼버무리고, 떠오른 질문으로 방향을 잡게 한다
+    // 빗나간 질문: 얼버무리고, 사신의 감(키워드 하나)으로 방향만 살짝 알려 준다
     const left = c.facts.filter((f) => !S.revealed.has(f.id));
     const hint = left.length ? nextFacts(1)[0]?.kw[0] : null;
     return { reply: pick(c.evasive), factIds: [], mood: 'nervous', hint, by: c.group ? Math.floor(Math.random() * c.members.length) : 0, lie: null };
@@ -2977,17 +2959,15 @@
     $('#sound-btn').textContent = settings.sound ? '♪ ON' : '♪ OFF';
     $('#engine-tag').textContent = engineLabel();
     const off = S.qLeft <= 0 || S.busy || S.phase !== 'ask';
-    const firstPick = (S.phase === 'ask' || S.phase === 'brief') && !S.firstAsked; // 첫 질문은 5개 보기 중에서만
-    $('#ask-form').hidden = firstPick;
-    $('#ask-input').disabled = off || firstPick; $('#ask-btn').disabled = off || firstPick;
-    document.querySelectorAll('#chips .chip').forEach((b) => (b.disabled = firstPick ? S.pendingQ != null : off));
+    $('#ask-input').disabled = off; $('#ask-btn').disabled = off;
+    document.querySelectorAll('#chips .chip').forEach((b) => (b.disabled = off));
     document.querySelectorAll('#heaven-btn, #hell-btn').forEach((b) => (b.disabled = S.busy || S.phase !== 'ask'));
     const tb = $('#truth-btn');
     if (tb) {
       tb.disabled = S.busy || S.phase !== 'ask' || S.truthUsed || S.qLeft <= 0;
       tb.textContent = S.truthOn ? '⚖ 다음 대답은 진실만을 말한다' : S.truthUsed ? '⚖ 진실만을 말하게 한다 (사용함)' : '⚖ 진실만을 말하게 한다 (게임 중 1번)';
     }
-    $('#ask-input').placeholder = S.phase === 'title' ? '심판 시작을 눌러 주세요' : S.qLeft <= 0 ? '모래시계 소진 — 판결을 내려라' : S.phase === 'ask' && !S.firstAsked ? '첫 질문은 위 5개 중에서 골라 주세요' : S.truthOn ? '⚖ 진실만을 말한다 — 가장 확인하고 싶은 것을 신중하게' : '망자에게 물어볼 질문';
+    $('#ask-input').placeholder = S.phase === 'title' ? '심판 시작을 눌러 주세요' : S.qLeft <= 0 ? '모래시계 소진 — 판결을 내려라' : S.truthOn ? '⚖ 진실만을 말한다 — 가장 확인하고 싶은 것을 신중하게' : '망자에게 직접 물어볼 질문을 쓰세요';
     keepChatBottom(); // 입력창이 나타나며 채팅창이 줄어도 최신 메시지 유지
   }
   // 채팅창 자동 스크롤: 새 메시지가 오면 맨 아래로. 떠오른 질문·진실 안내가 나타나 채팅창이 줄어들어도
@@ -3028,17 +3008,10 @@
     clearTimeout(refillFx.t); refillFx.t = setTimeout(() => (pop.hidden = true), 1850);
   }
 
-  /* ── 대답이 끝나면 바로 지금 상황에 맞는 질문 3개 ── */
-  let idleT = null;
+  /* ── 동료 사신들의 질문: 다른 사신이 이 망자에게 채팅으로 던진 질문을 추천 수 상위 + 무작위로 띄운다 ──
+   *  보기 질문은 없다 — 질문은 늘 직접 쓴다. 추천 질문을 누르면 입력창에 담기고, 고쳐서 보낼 수 있다 */
   function hideSuggest() { $('#suggest').hidden = true; keepChatBottom(); }
-  function armIdle() {
-    clearTimeout(idleT);
-    if (S.phase === 'ask' && !S.firstAsked) return; // 첫 질문 보기 5개는 고를 때까지 그대로
-    hideSuggest();
-    if (S.phase !== 'ask' || S.busy) return;
-    if (!$('#ask-input').value.trim()) showSuggest(); // 기다리지 않고 바로 떠오른 질문 (입력 중이면 숨김)
-  }
-  // 마지막으로 드러난 단서 다음 순서부터 이어지는 미공개 단서 (대화 흐름을 따라가도록)
+  // 마지막으로 드러난 단서 다음 순서부터 이어지는 미공개 단서 (사신의 감 힌트용)
   function nextFacts(k = 3) {
     const facts = S.c.facts;
     const lastIdx = S.lastFact ? facts.findIndex((f) => f.id === S.lastFact) : -1;
@@ -3046,32 +3019,32 @@
     const order = facts.map((_, i) => facts[(lastIdx + 1 + i) % facts.length]).filter((f) => !S.revealed.has(f.id) && !near.includes(f));
     return [...near, ...order].slice(0, k);
   }
-  function suggestions() {
-    if (S.qLeft <= 0) return [];
-    return nextFacts(3).map((f) => f.q);
+  const qNorm = (q) => String(q || '').toLowerCase().replace(/[\s.,!?~…·'"“”‘’()[\]{}:;\-_/\\]+/g, '');
+  async function loadCommunity(c) {
+    S.community = { list: [], total: 0, shown: false };
+    const DB = DBX(); if (!DB?.questionsFor) return;
+    const r = await DB.questionsFor(c.id, 3);
+    if (S.c !== c) return;
+    S.community = { list: r.pool || [], picked: r.picked || [], total: r.total || 0, shown: false };
+    renderCommunity();
   }
-  function showSuggest(reason) {
-    if (reason !== 'first' && (S.phase !== 'ask' || S.busy || $('#ask-input').value.trim())) return;
-    $('#suggest .lbl').textContent = reason === 'first' ? '⌛ 첫 질문 — 무엇부터 캐물을까? (하나를 고르세요)' : reason === 'miss' ? '⌛ 이 방향은 아닌 것 같다… 이렇게 물어보는 건 어떨까?' : '⌛ 떠오른 질문 — 골라도 되고, 직접 써도 된다';
-    // 첫 질문: 사건의 핵심 단서 5개와 바로 이어지는 질문만 (스토리에서 동떨어진 실마리 방지)
-    const qs = reason === 'first' ? shuffle(S.c.facts).map((f) => f.q) : suggestions();
-    if (!qs.length) { chatAdd('sys', S.qLeft <= 0 ? '⌛ 모래시계가 비었다. 천국인가, 지옥인가?' : '물어볼 건 다 물었다. 이제 판결이다.'); return; }
-    $('#chips').innerHTML = qs.map((q) => `<button type="button" class="px-btn chip">${esc(q)}</button>`).join('');
-    $('#chips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => pickChip(b.textContent)));
+  function renderCommunity() {
+    const cm = S.community;
+    if (!cm || S.phase !== 'ask' || S.busy || S.qLeft <= 0) { hideSuggest(); return; }
+    const asked = S.askedQ || new Set();
+    // 처음 뽑힌 질문 중 아직 안 물은 것 + 모자라면 풀에서 채움
+    const fresh = (q) => !asked.has(qNorm(q.text));
+    const list = [...(cm.picked || []).filter(fresh)];
+    for (const q of cm.list) { if (list.length >= 3) break; if (fresh(q) && !list.includes(q)) list.push(q); }
+    if (!list.length) { hideSuggest(); return; }
+    $('#chips').innerHTML = list.map((q) => `<button type="button" class="px-btn chip" data-q="${esc(q.text)}">${esc(q.text)}<span class="by">🕯 사신 ${esc(q.name || '이름 없는 사신')}${q.count > 1 ? ` · ${q.count}명이 물었다` : ''}</span></button>`).join('');
+    $('#chips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+      const inp = $('#ask-input'); inp.value = b.dataset.q; inp.focus({ preventScroll: true });
+    }));
+    $('#suggest .lbl').textContent = `🕯 동료 사신들이 이 망자에게 던진 질문${cm.total > list.length ? ` (${cm.total}개 중)` : ''} — 눌러서 입력창에 담기`;
     $('#suggest').hidden = false;
+    if (!cm.shown) { cm.shown = true; SFX.hint(); }
     keepChatBottom();
-    SFX.hint();
-  }
-
-  // 보기 클릭: 입장 연출(까마귀·첫마디) 중이면 대사를 건너뛰고 끝나는 즉시 그 질문을 던진다
-  function pickChip(q) {
-    if (S.phase === 'brief' && !S.firstAsked) {
-      S.pendingQ = q;
-      for (const id of ['#crow-say', '#bubble-sinner']) typing.get($(id))?.finish();
-      document.querySelectorAll('#chips .chip').forEach((b) => { b.disabled = true; if (b.textContent === q) b.classList.add('picked'); });
-      return;
-    }
-    ask(q);
   }
 
   /* ── 판결 버튼 / 최후의 변론 선택 (패널 안에서) ── */
@@ -3125,7 +3098,7 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, ally: null, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
+    Object.assign(S, { c, members, community: null, askedQ: new Set(), speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
     endTruth();
     S.caseNo++;
     hideBubbles(); clearTags(); hideSuggest(); setVerdictButtons();
@@ -3135,7 +3108,7 @@
     tagS.hidden = false;
     tagS.textContent = c.group ? `망자 ${members.length}인` : `망자 ${c.name}`;
     tagS.style.left = `${(members.reduce((n, m) => n + m.x, 0) / members.length / W) * 100}%`;
-    showSuggest('first'); // 망자와 만나자마자 첫 질문 보기 5개
+    loadCommunity(c); // 동료 사신들이 이 망자에게 던진 질문 (있으면, 심문이 시작되면 띄움)
     chatAdd('sys', `— #${String(S.caseNo).padStart(3, '0')} 「${c.title}」 ${c.group ? c.members.map((m) => m.name).join('·') : c.name} 입장 —${c.species ? ' 🐾' : c.group ? ' 👥' : ''}`);
     renderHUD();
     await banner(`${c.species ? '이변! 동물 망자' : c.group ? '이변! 망자 ' + members.length + '인' : '망자 입장'}<small>#${String(S.caseNo).padStart(3, '0')} ${esc(c.title)}</small>`, c.species || c.group ? 'blue' : '', 1200);
@@ -3147,23 +3120,21 @@
     chatAdd('s', c.intro, members[0].name);
     S.phase = 'ask'; S.busy = false; renderHUD();
     if (S.pendingQ != null) { const q = S.pendingQ; S.pendingQ = null; ask(q); }
-    else showAllyGuides(c); // 이 망자 앞에 동료 사신이 남긴 길잡이 (있으면)
+    else { renderCommunity(); $('#ask-input').focus({ preventScroll: true }); }
   }
 
   async function ask(q) {
     q = String(q || '').trim();
     if (!q || S.busy || S.phase !== 'ask' || S.qLeft <= 0) return;
-    clearTimeout(idleT); hideSuggest();
+    hideSuggest();
     const truth = S.truthOn; // [진실만을 말하게 한다]를 쓴 직후의 질문 한 번
     S.qAsked++;
-    const wasFirst = !S.firstAsked;
-    S.firstAsked = true;
     S.busy = true; S.qLeft--; renderHUD(); SFX.glass();
     $('#ask-input').value = '';
     chatAdd('r', q, '사신');
+    S.askedQ.add(qNorm(q));
     if (truth) { beep(1568, 0.4, 'sine', 0.05); beep(2093, 0.5, 'sine', 0.04, 0.1); } // 예고는 이미 했으니 짧은 종소리만
     await say('reaper', q, { name: '사신' });
-    const before = new Set(S.revealed);
     const r = await answer(S.c, q, { truth });
     S.mood = r.mood || 'calm';
     const who = S.members[r.by || 0] || S.members[0];
@@ -3180,6 +3151,8 @@
       if (f) { addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`); }
     }
     if (!r.factIds?.length && r.hint) chatAdd('sys', `사신의 감: "${r.hint}" 쪽을 파고들어 보자…`);
+    // 맥락 있는 질문(정황을 건드림)만 이 망자의 '동료 사신들의 질문'으로 쌓는다 — 다른 사신에게 추천됨
+    if (r.factIds?.length || r.lie === true || r.near) DBX()?.recordQuestion?.({ stage: S.c.id, stageTitle: S.c.title, text: q });
     // 정곡: 망자가 지옥 갈까 두려워하는 화제를 추궁하면 모래시계 1개 회복 (화제마다 1번, 사건당 최대 2번)
     const nq = norm(q);
     const hit = (S.c.fear || []).findIndex((g, i) => !S.fearUsed.has(i) && g.some((k) => nq.includes(k)));
@@ -3192,10 +3165,8 @@
     }
     S.busy = false;
     if (S.qLeft <= 0) { renderHUD(); await banner('모래시계 소진!<small>이제 판결을 내려라</small>', 'red', 1400); }
-    renderHUD(); armIdle();
-    if (wasFirst) { chatAdd('sys', '이제 자유롭게 심문할 수 있다. 직접 질문을 써 보라.'); $('#ask-input').focus({ preventScroll: true }); }
-    const missed = !(r.factIds || []).some((id) => !before.has(id));
-    if (missed && S.qLeft > 0) showSuggest('miss'); // 맥락을 놓쳤으면 바로 방향을 잡아 준다
+    renderHUD(); renderCommunity();
+    $('#ask-input').focus({ preventScroll: true });
   }
 
   // [⚖ 진실만을 말하게 한다]: 게임 중 단 1번. 다음 질문 한 번은 무엇을 묻든 진실만 답한다
@@ -3207,15 +3178,15 @@
   }
   async function announceTruth() {
     S.busy = true; renderHUD();
-    hideBubbles(); hideSuggest(); clearTimeout(idleT);
+    hideBubbles(); hideSuggest();
     S.truthOn = true; SFX.truth();
     await banner('⚖ 진실만을 말하라!<small>다음 질문 단 한 번 — 망자는 무엇을 묻든 진실만 답한다</small>', 'blue', 2200);
     chatAdd('fact', '⚖ 진실만을 말하라! 다음 질문 단 한 번, 망자는 거짓말도 얼버무림도 할 수 없다. 가장 확인하고 싶은 것을 신중하게 물어라.');
     $('#truth-next').hidden = false;
     keepChatBottom();
     $('#ask-form').classList.add('truth-mode');
-    S.busy = false; renderHUD(); armIdle();
-    if (S.firstAsked) $('#ask-input').focus({ preventScroll: true });
+    S.busy = false; renderHUD(); renderCommunity();
+    $('#ask-input').focus({ preventScroll: true });
   }
   function endTruth() {
     S.truthOn = false;
@@ -3226,7 +3197,7 @@
   async function judge(v) {
     if (S.busy || S.phase !== 'ask') return;
     endTruth();
-    clearTimeout(idleT); hideSuggest();
+    hideSuggest();
     S.busy = true; renderHUD();
     chatAdd('r', `판결: ${V[v]}!`, '사신');
     if (Math.random() * 100 < (+settings.plea || 0)) {
@@ -3307,7 +3278,6 @@
       catch { const r = document.createRange(); r.selectNodeContents($('#r-share')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('복사가 막혀 있어요 — 선택된 텍스트를 직접 복사하세요'); }
     };
     $('#r-native').onclick = () => navigator.share({ title: '지옥문의 사신 — 심판 기록', text }).catch(() => {});
-    setupGuideForm();
     $('#r-rank').hidden = true; $('#r-login').hidden = true;
     renderHUD();
     $('#result-dlg').showModal();
@@ -3315,8 +3285,8 @@
   }
 
   /* ════════════════════════════════════════════════════════════════
-   *  11. 온라인 — 구글 로그인 · 사신 랭킹 · 동료 사신 길잡이 (Firebase, js/hg-*.js)
-   *      로그인 없이도 플레이(익명). 랭킹 등록·길잡이 남기기 때 구글 로그인을 권한다.
+   *  11. 온라인 — 구글 로그인 · 사신 랭킹 · 동료 사신들의 질문 (Firebase, js/hg-*.js)
+   *      심판을 시작하려면 구글 로그인이 필요하다. 처음 로그인한 계정은 사신 이름을 정한다.
    * ════════════════════════════════════════════════════════════════ */
   const ONLINE = { user: null, admin: false, top: [], me: null };
   const DBX = () => window.HGDB || null;
@@ -3336,7 +3306,7 @@
     $('#start-btn').textContent = u?.google ? '▶ 심판 시작' : 'G 구글 로그인하고 시작';
     $('#login-note').hidden = !!u?.google;
     if (!u?.google) $('#my-record').hidden = true;
-    b.title = u?.google ? '눌러서 로그아웃' : '구글 로그인 — 사신 랭킹 등록 · 길잡이 남기기';
+    b.title = u?.google ? '눌러서 로그아웃' : '구글 로그인 — 사신 랭킹 등록 · 질문 기록';
     $('#admin-link').hidden = !ONLINE.admin;
     $('#rank-login').hidden = !!u?.google;
   }
@@ -3441,43 +3411,6 @@
       : '랭킹 기록에 실패했어요. 잠시 뒤 다시 시도하세요.';
   }
 
-  // 게임 오버 창의 길잡이 입력 (다크소울식 메시지)
-  function setupGuideForm() {
-    $('#r-guide').hidden = !DBX();
-    $('#g-stage').textContent = `「${S.c.title}」 (${S.caseNo}번째 망자)에서`;
-    $('#g-text').value = ''; $('#g-count').textContent = '0/40'; $('#g-send').disabled = false;
-    $('#g-msg').textContent = ONLINE.user?.google ? '' : '남기려면 구글 로그인이 필요해요 — [남기기]를 누르면 로그인 창이 열립니다.';
-  }
-  $('#g-text').addEventListener('input', () => { $('#g-count').textContent = `${[...$('#g-text').value].length}/40`; });
-  $('#g-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#g-send').click(); } });
-  $('#g-send').addEventListener('click', async () => {
-    const text = $('#g-text').value.replace(/\s+/g, ' ').trim();
-    if (!text) { $('#g-msg').textContent = '동료에게 남길 한마디를 적어 주세요.'; return; }
-    if (!ONLINE.user?.google) { const u = await doLogin(); if (!u?.google) return; afterGameOver(); }
-    $('#g-send').disabled = true; $('#g-msg').textContent = '남기는 중…';
-    const r = await DBX().postGuide({ stage: S.c.id, stageTitle: S.c.title, round: S.caseNo, text, rankTier: S.skin });
-    $('#g-msg').textContent = r.saved ? '🕯 길잡이를 남겼다. 이 망자를 만나는 동료 사신에게 전해진다.'
-      : r.reason === 'hidden' ? '이 망자에 남긴 길잡이는 관리자가 숨겨 고칠 수 없습니다.'
-      : '남기지 못했어요. 잠시 뒤 다시 시도하세요.';
-    if (!r.saved) $('#g-send').disabled = false;
-  });
-
-  // 이 망자 앞에 쌓인 길잡이 → 사신 왼쪽에 반투명한 동료 사신이 나타나 말을 건다 (무작위 최대 2개)
-  async function showAllyGuides(c) {
-    const DB = DBX(); if (!DB) return;
-    const { total, picked } = await DB.guidesFor(c.id, 2);
-    if (S.c !== c || !picked.length) return;
-    const first = picked[0];
-    const tier = (g) => (['rank1', 'rank2', 'rank3'].includes(g.tier) ? g.tier : null);
-    S.ally = { name: first.name, skin: tier(first) || 'ally' };
-    for (const g of picked) chatAdd('sys', `🕯 동료 사신 ${g.name}${tier(g) ? `(${REAPER_SKINS[g.tier].badge.text})` : ''}의 길잡이 — "${g.text}"`);
-    if (total > picked.length) chatAdd('sys', `🕯 이 망자 앞엔 길잡이 ${total}개가 쌓여 있다 — 그중 ${picked.length}개가 들려왔다`);
-    if (S.phase === 'ask' && !S.busy) {
-      say('ally', first.text, { name: `🕯 동료 사신 ${first.name}` });
-      setTimeout(() => { if (S.c === c) $('#bubble-ally').hidden = true; }, 9000);
-    }
-  }
-
   $('#rank-btn').addEventListener('click', openRanking);
   $('#title-rank-btn').addEventListener('click', openRanking);
   $('#rank-login').addEventListener('click', async () => { await doLogin(); await refreshRanking(); renderRanking(); });
@@ -3485,7 +3418,7 @@
     if (ONLINE.user?.google) { if (confirm('로그아웃할까요? 진행 중인 판은 끝나고 시작 화면으로 돌아갑니다.')) { await DBX()?.logout(); location.reload(); } }
     else await doLogin();
   });
-  $('#r-login').addEventListener('click', async () => { const u = await doLogin(); if (u?.google) { $('#g-msg').textContent = ''; afterGameOver(); } });
+  $('#r-login').addEventListener('click', async () => { const u = await doLogin(); if (u?.google) afterGameOver(); });
 
   /* ════════════════════════════════════════════════════════════════
    *  8. 이벤트 · 설정 · 시작
@@ -3493,7 +3426,6 @@
   $('#start-btn').addEventListener('click', async () => { audio(); if (await requireLogin()) startRun(); });
   $('#howto-btn').addEventListener('click', () => $('#howto-dlg').showModal());
   $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('#ask-input').value); });
-  $('#ask-input').addEventListener('input', armIdle); // 입력 중이면 떠오른 질문을 숨기고, 비우면 다시 보여 줌
   setVerdictButtons();
   $('#r-retry').addEventListener('click', async () => { if (!(await requireLogin())) return; $('#result-dlg').close(); startRun(); });
   $('#result-dlg').addEventListener('cancel', (e) => e.preventDefault());
