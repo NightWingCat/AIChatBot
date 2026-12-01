@@ -186,6 +186,17 @@
     .side-auth .icon-btn { font-size: 14px; padding: 3px 9px; text-decoration: none; }
     .icon-btn.login { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rank-me { background: var(--panel-2, #2a1722); padding: 8px 10px; border-left: 3px solid var(--gold); margin-bottom: 10px; font-size: 16px; }
+    /* 랭킹 단상: 2위(왼쪽) · 1위(가운데) · 3위(오른쪽) 사신 도트 */
+    .podium { margin: 2px 0 10px; padding: 6px 6px 8px; background: radial-gradient(ellipse at 50% 0%, rgba(255, 211, 90, .16), transparent 70%), #0d0710; box-shadow: inset 0 0 0 2px #2a1f2e; }
+    #podium-cv { display: block; width: 100%; aspect-ratio: 200 / 120; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .podium-names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; margin-top: 4px; }
+    .podium-names > div { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 14px; min-width: 0; }
+    .podium-names b { font-weight: normal; font-size: 13px; }
+    .podium-names .p1 b { color: #ffd35a; } .podium-names .p2 b { color: #cfd8e8; } .podium-names .p3 b { color: #e0a060; }
+    .podium-names .nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+    .podium-names .pt { color: var(--gold); font-size: 13px; }
+    .podium-names .empty .nm { color: var(--ink-dim); }
+    .podium-names .me .nm { color: #fff6d6; text-decoration: underline; }
     .rank-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 0; }
     .rank-list li { display: grid; grid-template-columns: 44px 1fr auto auto; align-items: center; gap: 8px; padding: 5px 8px; background: #160b12; font-size: 16px; }
     .rank-list li.me { outline: 2px solid var(--gold); }
@@ -394,6 +405,10 @@
       <h2 style="color:var(--gold)">🏆 사신 랭킹</h2>
       <p class="sub">한 판에서 연속으로 맞힌 망자 수 · 1~3위 사신은 외형이 바뀝니다</p>
       <div class="rank-me" id="rank-me"></div>
+      <div class="podium" aria-label="사신 랭킹 1~3위 단상">
+        <canvas id="podium-cv" width="200" height="120"></canvas>
+        <div class="podium-names" id="podium-names"></div>
+      </div>
       <ol class="rank-list" id="rank-list"></ol>
       <div class="row">
         <button type="button" class="px-btn gold" id="rank-login" hidden>G 구글 로그인하고 랭킹 참여</button>
@@ -3395,15 +3410,61 @@
     renderHUD();
   }
 
-  function openRanking() { renderRanking(); $('#rank-dlg').showModal(); refreshRanking().then(renderRanking); }
+  function openRanking() { renderRanking(); $('#rank-dlg').showModal(); startPodium(); refreshRanking().then(renderRanking); }
+
+  // ── 랭킹 단상: 2위(왼쪽) · 1위(가운데, 가장 높음) · 3위(오른쪽)에 그 등수의 사신 도트를 세운다 ──
+  const PODIUM = [ // 단상 x 중심, 단상 윗면 y (아래 바닥은 116)
+    { rank: 2, x: 34, top: 90, col: '#cfd8e8' },
+    { rank: 1, x: 100, top: 78, col: '#ffd35a' },
+    { rank: 3, x: 166, top: 94, col: '#e0a060' },
+  ];
+  const DIGIT = { // 3×5 픽셀 숫자
+    1: ['.#.', '##.', '.#.', '.#.', '###'],
+    2: ['##.', '..#', '.#.', '#..', '###'],
+    3: ['##.', '..#', '.#.', '..#', '##.'],
+  };
+  let podiumRAF = 0;
+  function drawPodium(t) {
+    const cv = $('#podium-cv'), pc = cv.getContext('2d');
+    const prev = ctx; ctx = pc; ctx.imageSmoothingEnabled = false; // R()·drawReaper()가 단상 캔버스에 그리도록 잠시 바꿈
+    try {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (let i = 0; i < 26; i++) R(0, 116 - i, 200, 1, '#1a1020', 0.04 * i / 26); // 바닥 어스름
+      R(0, 116, 200, 4, '#2a1f16'); R(0, 116, 200, 1, '#4a3a2a');
+      for (const p of PODIUM) {
+        const r = ONLINE.top.find((e) => e.rank === p.rank);
+        // 위에서 내리쬐는 빛 (1위가 가장 밝게)
+        for (let k = 0; k < p.top; k += 2) R(p.x - 10 - k * 0.14, k, 20 + k * 0.28, 2, p.col, (p.rank === 1 ? 0.07 : 0.045) * (k / p.top));
+        // 단상 돌덩이 + 테두리
+        R(p.x - 25, p.top, 50, 116 - p.top, '#3b3340');
+        R(p.x - 25, p.top, 50, 3, p.col); R(p.x - 25, p.top + 3, 50, 1, '#241f29');
+        R(p.x - 25, p.top, 2, 116 - p.top, '#57505e'); R(p.x + 22, p.top, 3, 116 - p.top, '#241f29');
+        DIGIT[p.rank].forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === '#') R(p.x - 4 + xx * 3, p.top + Math.min(7, (116 - p.top - 15) >> 1) + 1 + yy * 3, 3, 3, p.col); }));
+        // 그 등수의 사신 (없으면 희미한 빈자리)
+        if (r) drawReaper(p.x - 2, p.top, t + p.rank * 0.7, { skin: skinForRank(p.rank) });
+        else drawReaper(p.x - 2, p.top, t + p.rank, { skin: 'normal', alpha: 0.16 });
+      }
+    } finally { ctx = prev; }
+  }
+  function startPodium() {
+    cancelAnimationFrame(podiumRAF);
+    const loop = (now) => { if (!$('#rank-dlg').open) return; drawPodium(now / 1000); podiumRAF = requestAnimationFrame(loop); };
+    podiumRAF = requestAnimationFrame(loop);
+  }
   function renderRanking() {
     const u = ONLINE.user, me = ONLINE.me;
     $('#rank-me').innerHTML = !DBX() ? '온라인 기능을 불러오지 못했어요.'
       : !u?.google ? '구글로 로그인하면 내 최고 기록이 랭킹에 오릅니다. (로그인 없이도 플레이는 그대로)'
       : me ? `내 순위 <b style="color:var(--gold)">${me.rank}위</b> · 최고 ${me.best}명 연속 ${me.rank <= 3 ? skinBadgeHTML(skinForRank(me.rank)) : ''}`
       : '아직 내 랭킹 기록이 없습니다. 한 명 이상 맞히고 게임 오버되면 등록됩니다.';
-    $('#rank-list').innerHTML = ONLINE.top.length
-      ? ONLINE.top.map((r) => `<li class="${u && r.uid === u.uid ? 'me' : ''}"><span class="no">${r.rank}위</span><span>${esc(r.name)} ${r.rank <= 3 ? skinBadgeHTML(skinForRank(r.rank)) : ''}</span><span class="pts">${r.best}명</span><span class="sub" style="margin:0;font-size:13px">${esc(r.title || '')}</span></li>`).join('')
+    $('#podium-names').innerHTML = PODIUM.map((p) => {
+      const r = ONLINE.top.find((e) => e.rank === p.rank);
+      return `<div class="p${p.rank}${r ? '' : ' empty'}${r && u && r.uid === u.uid ? ' me' : ''}"><b>${p.rank}위</b><span class="nm">${r ? esc(r.name) : '비어 있음'}</span><span class="pt">${r ? `${r.best}명 연속` : '—'}</span></div>`;
+    }).join('');
+    const rest = ONLINE.top.filter((r) => r.rank > 3); // 1~3위는 단상에, 4위부터 목록으로
+    $('#rank-list').hidden = !rest.length && ONLINE.top.length > 0;
+    $('#rank-list').innerHTML = rest.length
+      ? rest.map((r) => `<li class="${u && r.uid === u.uid ? 'me' : ''}"><span class="no">${r.rank}위</span><span>${esc(r.name)} ${r.rank <= 3 ? skinBadgeHTML(skinForRank(r.rank)) : ''}</span><span class="pts">${r.best}명</span><span class="sub" style="margin:0;font-size:13px">${esc(r.title || '')}</span></li>`).join('')
       : '<li class="rank-empty">아직 아무도 오르지 않았습니다. 첫 번째 랭커 사신이 되어라!</li>';
   }
 
