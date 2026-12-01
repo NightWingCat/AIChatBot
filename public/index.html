@@ -2647,6 +2647,10 @@
     }
     return ch.slice(0, lo).join('').trimEnd() + '…';
   }
+  // 한 글자 찍는 간격(ms) — 천천히 읽히도록 여유 있게. 말풍선을 누르면 바로 끝까지 보인다
+  const TYPE_MS = { crow: 55, reaper: 42, sinner: 45 };
+  // 다 찍힌 뒤 읽을 시간: 글자 수에 비례 (최소·최대 사이)
+  const readPause = (text, min = 900, max = 4500, per = 32) => sleep(Math.min(max, Math.max(min, [...String(text)].length * per)));
   function say(who, text, { name, plea = false, by } = {}) {
     const el = $(BUBBLES[who]);
     if (who !== 'crow') {
@@ -2655,7 +2659,7 @@
       el.classList.toggle('plea', plea);
     } else {
       el.classList.remove('compact');
-      S.crowTalkUntil = performance.now() + 240 + [...text].length * 30;
+      S.crowTalkUntil = performance.now() + 240 + [...text].length * TYPE_MS.crow;
     }
     typing.get(el)?.finish();
     const whoHtml = name ? `<span class="who">${esc(name)}</span>` : '';
@@ -2686,7 +2690,7 @@
           typed.textContent = chars.slice(0, i).join('');
           if (i % 2 === 0 && chars[i - 1] !== ' ') SFX.blip(who === 'reaper' ? 0.7 : who === 'crow' ? 1.6 : 1);
           if (i >= chars.length) finish();
-        }, who === 'crow' ? 22 : 30);
+        }, TYPE_MS[who] || TYPE_MS.sinner);
       }, 240);
       typing.set(el, { finish });
       el.onclick = finish;
@@ -3113,9 +3117,9 @@
     renderHUD();
     await banner(`${c.species ? '이변! 동물 망자' : c.group ? '이변! 망자 ' + members.length + '인' : '망자 입장'}<small>#${String(S.caseNo).padStart(3, '0')} ${esc(c.title)}</small>`, c.species || c.group ? 'blue' : '', 1200);
     await say('crow', crowFull(c), { name: '까악~ 전령이 도착했소' });
-    await sleep(600);
+    await readPause(crowFull(c), 2200, 5000, 45); // 사인 설명을 읽을 시간을 두고 주제 보드로
     showTopics(c);
-    if (S.pendingQ == null) await sleep(500);
+    if (S.pendingQ == null) await sleep(900);
     await say('sinner', c.intro, { name: members[0].name, by: 0 });
     chatAdd('s', c.intro, members[0].name);
     S.phase = 'ask'; S.busy = false; renderHUD();
@@ -3135,6 +3139,7 @@
     S.askedQ.add(qNorm(q));
     if (truth) { beep(1568, 0.4, 'sine', 0.05); beep(2093, 0.5, 'sine', 0.04, 0.1); } // 예고는 이미 했으니 짧은 종소리만
     await say('reaper', q, { name: '사신' });
+    await readPause(q, 700, 1500, 30); // 사신의 질문을 읽을 틈
     const r = await answer(S.c, q, { truth });
     S.mood = r.mood || 'calm';
     const who = S.members[r.by || 0] || S.members[0];
