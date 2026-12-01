@@ -253,6 +253,18 @@
     .pend .pop.heaven { color: #bfe8ff; } .pend .pop.hell { color: #ffb4a4; } .pend .pop.flat { color: #d8d0c0; }
     @keyframes pendpop { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
     .pend-cap { margin-top: 3px; font-size: clamp(10px, 1vw, 14px); color: #f3e6c4; text-shadow: 1px 1px 0 #000; }
+    /* 사신의 감: 사신 머리 위에 떠오르는 생각 풍선 (다음 질문 때까지) */
+    .hunch { position: absolute; left: 25%; top: 31%; transform: translateX(-50%); z-index: 3; max-width: 40%; padding: 5px 12px 6px; pointer-events: none;
+      font-family: 'Jua', sans-serif; font-size: clamp(15px, 1.65vw, 23px); line-height: 1.3; color: #efe4ff; text-align: center; word-break: keep-all;
+      background: rgba(36, 18, 58, .93); border-radius: 16px; box-shadow: 0 0 0 2px #b48cff, 0 0 16px rgba(180, 140, 255, .55); text-shadow: 1px 1px 0 #000;
+      animation: hunchin .45s cubic-bezier(.2, 1.4, .4, 1) both, hunchbob 2.6s ease-in-out .45s infinite; }
+    .hunch small { display: block; font-size: .68em; color: #c9a8ff; letter-spacing: 1px; }
+    .hunch b { color: #ffe27a; font-weight: normal; }
+    .hunch::before, .hunch::after { content: ''; position: absolute; border-radius: 50%; background: rgba(36, 18, 58, .93); box-shadow: 0 0 0 2px #b48cff; }
+    .hunch::before { width: 10px; height: 10px; left: 46%; bottom: -15px; }
+    .hunch::after { width: 6px; height: 6px; left: 42%; bottom: -26px; }
+    @keyframes hunchin { from { opacity: 0; transform: translate(-50%, 10px) scale(.6); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    @keyframes hunchbob { 50% { transform: translate(-50%, -4px); } }
     /* 까마귀가 물어 온 단서 태그: 아직 확인 전(하늘색) → 망자도 인정 ✔ / 망자 말과 어긋남 ✖ */
     .ftag.clue { color: #cfefff; background: rgba(10, 24, 40, .92); box-shadow: 0 -2px 0 0 #8fe3ff, 0 2px 0 0 #8fe3ff, -2px 0 0 0 #8fe3ff, 2px 0 0 0 #8fe3ff, 3px 3px 0 0 rgba(0,0,0,.5); }
     .ftag.clue::before { content: '🪶 '; color: inherit; }
@@ -337,6 +349,7 @@
           <div id="crow-say" class="crow-say" hidden aria-live="polite"></div>
           <div id="topic-board" class="topic-board" hidden></div>
           <div id="bubble-reaper" class="bubble reaper" hidden></div>
+          <div id="hunch" class="hunch" hidden></div>
           <div id="bubble-sinner" class="bubble sinner" hidden></div>
           <div id="banner" class="banner" hidden></div>
           <div id="title-ui" class="title-ui">
@@ -2744,7 +2757,15 @@
       el.onclick = finish;
     });
   }
-  function hideBubbles() { for (const id of ['#bubble-reaper', '#bubble-sinner']) { typing.get($(id))?.finish(); $(id).hidden = true; } }
+  function hideBubbles() { for (const id of ['#bubble-reaper', '#bubble-sinner']) { typing.get($(id))?.finish(); $(id).hidden = true; } $('#hunch').hidden = true; }
+  // 사신의 감: 채팅에도 남기고, 사신 머리 위에 생각 풍선으로도 띄운다 (다음 질문 때까지)
+  function showHunch(hint) {
+    const el = $('#hunch');
+    el.innerHTML = `<small>💭 사신의 감</small>"<b>${esc(hint)}</b>" 쪽을 파고들어 보자…`;
+    el.hidden = false;
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    SFX.hint();
+  }
   async function banner(html, cls = '', ms = 1400) {
     const b = $('#banner'); b.className = `banner ${cls}`; b.innerHTML = html; b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
@@ -3259,7 +3280,7 @@
   async function ask(q) {
     q = String(q || '').trim();
     if (!q || S.busy || S.phase !== 'ask' || S.qLeft <= 0) return;
-    hideSuggest();
+    hideSuggest(); $('#hunch').hidden = true;
     const truth = S.truthOn; // [진실만을 말하게 한다]를 쓴 직후의 질문 한 번
     S.qAsked++;
     S.busy = true; S.qLeft--; renderHUD(); SFX.glass();
@@ -3294,7 +3315,7 @@
       chatAdd('fact', `✖ 까마귀 단서 「${S.c.facts.find((x) => x.id === r.fid)?.tag}」와 망자의 말이 어긋난다! 거짓말일지도…`);
     }
     weighAnswer(r, q, newFacts, truth);
-    if (!r.factIds?.length && r.hint) chatAdd('sys', `사신의 감: "${r.hint}" 쪽을 파고들어 보자…`);
+    if (!r.factIds?.length && r.hint) { chatAdd('sys', `💭 사신의 감: "${r.hint}" 쪽을 파고들어 보자…`); showHunch(r.hint); }
     // 맥락 있는 질문(정황을 건드림)만 이 망자의 '동료 사신들의 질문'으로 쌓는다 — 다른 사신에게 추천됨
     if (r.factIds?.length || r.lie === true || r.near) DBX()?.recordQuestion?.({ stage: S.c.id, stageTitle: S.c.title, text: q });
     // 정곡: 망자가 지옥 갈까 두려워하는 화제를 추궁하면 모래시계 1개 회복 (화제마다 1번, 사건당 최대 2번)
