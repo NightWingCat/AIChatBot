@@ -151,6 +151,13 @@ if (!process.argv[2]) {
     if (lv === 2 && (dec < 1 || dec > 2)) err(`★★ 사건은 결정적 빈칸 1~2개 (지금 ${dec})`);
     if (lv === 3 && dec !== 1) err(`★★★ 사건은 결정적 빈칸 1개 (지금 ${dec})`);
     if (!Array.isArray(m.ban) || !m.ban.length || m.ban.some((x) => typeof x !== 'string' || x.length < 2 || x !== x.toLowerCase() || /\s/.test(x))) err('ban: 2자 이상 소문자·띄어쓰기 없는 말뿌리 목록');
+    // 빈칸마다 보기: 결정적 빈칸은 미끼 2개(10자 이하, 진짜 두 버전과 다름), 미리 채운 칸은 없음
+    if (!Array.isArray(m.decoys) || m.decoys.length !== 3) err('decoys: 빈칸 3개 각각의 미끼 목록 필요');
+    else [0, 1, 2].forEach((i) => {
+      const dz = m.decoys[i] || [], isDec = m.base?.[i] !== m.alt?.[i];
+      if (isDec && (dz.length !== 2 || dz.some((x) => typeof x !== 'string' || !x || [...x].length > 10 || x === m.base[i] || x === m.alt[i] || dz.filter((y) => y === x).length > 1))) err(`빈칸 ${i + 1}: 미끼 2개(1~10자, 진짜와 다르게)`);
+      if (!isDec && dz.length) err(`빈칸 ${i + 1}: 미리 채운 칸엔 미끼 없음`);
+    });
     // 판가름 정황에 금지어 없이 닿을 수 있는지: 사실마다 금지어에 안 걸리는 키워드가 하나 이상
     for (const f of c.facts) if ((f.kw || []).every((k) => (m.ban || []).some((b) => k.includes(b) || b.includes(k)))) err(`${f.id}의 키워드가 모두 금지어에 걸림 — 물어볼 길이 없음`);
   }
