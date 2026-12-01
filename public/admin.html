@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>지옥문의 사신 — 관리자</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #140a10; --panel: #1f1119; --panel-2: #2a1722; --line: #4a2a38; --ink: #f3e6c4; --dim: #b49a8a; --gold: #ffd35a; --heaven: #8fe3ff; --hell: #ff6b5a; --ok: #a8ffd0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Jua', sans-serif; font-size: 15px; line-height: 1.5; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 2px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+    header h1 { margin: 0; font-size: 20px; color: var(--gold); font-weight: normal; }
+    header small { color: var(--dim); }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 60px; }
+    .box { background: var(--panel); border: 2px solid var(--line); padding: 16px; margin-bottom: 18px; }
+    .box h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold); font-weight: normal; }
+    .login { max-width: 380px; margin: 12vh auto; text-align: center; }
+    input, select, button { font: inherit; }
+    input[type=password], input[type=text], input[type=number] { width: 100%; padding: 9px 10px; background: #0d060a; color: var(--ink); border: 2px solid var(--line); }
+    button { padding: 8px 14px; background: var(--panel-2); color: var(--ink); border: 2px solid var(--gold); cursor: pointer; }
+    button:hover { background: #3a2030; }
+    button.ghost { border-color: var(--line); }
+    button:disabled { opacity: .5; cursor: default; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .msg { min-height: 1.5em; color: var(--dim); margin-top: 10px; font-size: 14px; }
+    .msg.err { color: var(--hell); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .card { background: var(--panel-2); padding: 10px 12px; border-left: 3px solid var(--gold); }
+    .card b { display: block; font-size: 24px; font-weight: normal; color: #fff; }
+    .card span { color: var(--dim); font-size: 13px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; color: var(--dim); font-size: 13px; margin-bottom: 4px; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--dim); font-weight: normal; position: sticky; top: 0; background: var(--panel); }
+    td.wrap { white-space: normal; min-width: 260px; }
+    .ok { color: var(--ok); } .bad { color: var(--hell); } .tw { color: #d6b3ff; }
+    .uid { font-family: ui-monospace, monospace; font-size: 12px; color: var(--dim); }
+    details summary { cursor: pointer; color: var(--heaven); }
+    .note { color: var(--dim); font-size: 13px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>☠ 지옥문의 사신 — 관리자 <small>(임시)</small></h1>
+    <div class="row"><a href="./" style="color:var(--heaven)">게임으로</a><button id="logout" class="ghost" hidden>로그아웃</button></div>
+  </header>
+  <main>
+    <!-- 로그인 -->
+    <section id="login" class="box login" hidden>
+      <h2>관리자 로그인</h2>
+      <form id="login-form">
+        <input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password" required minlength="6" />
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <button type="submit">로그인</button>
+          <button type="button" id="create" class="ghost">처음이면: 관리자 계정 만들기</button>
+        </div>
+      </form>
+      <p id="login-msg" class="msg"></p>
+    </section>
+
+    <!-- 권한 대기 -->
+    <section id="pending" class="box login" hidden>
+      <h2>관리자 권한 대기 중</h2>
+      <p class="note">계정은 로그인됐지만 아직 관리자 권한이 없습니다. 권한이 부여되면 [다시 확인]을 누르세요.</p>
+      <p class="uid" id="pending-uid"></p>
+      <button id="recheck">다시 확인</button>
+      <p id="pending-msg" class="msg"></p>
+    </section>
+
+    <!-- 대시보드 -->
+    <section id="dash" hidden>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">요약</h2><button id="reload" class="ghost">새로고침</button></div>
+        <div class="cards" id="cards" style="margin-top:12px"></div>
+        <p class="note" id="scope-note"></p>
+      </div>
+
+      <div class="box">
+        <h2>게임 설정 <span class="note">(저장하면 다음에 게임을 여는 플레이어부터 적용)</span></h2>
+        <form id="cfg-form">
+          <div class="grid2">
+            <div><label>반전 시나리오 확률 (%)</label><input id="c-twist" type="number" min="0" max="100" step="5" /></div>
+            <div><label>최후의 변론 확률 (%)</label><input id="c-plea" type="number" min="0" max="100" step="5" /></div>
+            <div><label>모래시계 (질문 수)</label><input id="c-glass" type="number" min="3" max="9" step="1" /></div>
+          </div>
+          <div style="margin-top:12px"><label>공지 (게임 채팅창에 표시, 비우면 없음)</label><input id="c-notice" type="text" maxlength="200" /></div>
+          <div class="row" style="margin-top:12px"><button type="submit">설정 저장</button><span id="cfg-msg" class="msg" style="margin:0"></span></div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h2>최근 판 기록</h2>
+        <div class="tbl-wrap"><table id="runs"></table></div>
+      </div>
+
+      <div class="box">
+        <h2>플레이어별 진척도</h2>
+        <div class="tbl-wrap"><table id="users"></table></div>
+      </div>
+
+      <div class="box">
+        <h2>사건별 정답률 <span class="note">(최근 판 기록 기준)</span></h2>
+        <div class="tbl-wrap"><table id="cases"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getFirestore, collection, query, orderBy, limit, getDocs, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import { firebaseConfig } from './js/firebase-config.js';
+
+    // 관리자 계정은 이 고정 이메일 하나 (메일함은 없어도 됨). 비밀번호는 코드에 두지 않는다.
+    const ADMIN_EMAIL = 'admin@kg-jsy-deploy.web.app';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const show = (id) => { for (const s of ['#login', '#pending', '#dash']) $(s).hidden = s !== id; };
+    const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+    const when = (t) => { const d = t?.toDate ? t.toDate() : t ? new Date(t) : null; return d ? d.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; };
+    const V = { heaven: '천국', hell: '지옥' };
+    const AUTH_MSG = { 'auth/invalid-credential': '비밀번호가 맞지 않거나, 아직 관리자 계정이 없습니다.', 'auth/wrong-password': '비밀번호가 맞지 않습니다.', 'auth/user-not-found': '관리자 계정이 아직 없습니다. [관리자 계정 만들기]를 누르세요.', 'auth/email-already-in-use': '관리자 계정이 이미 있습니다. 로그인하세요.', 'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.', 'auth/too-many-requests': '시도가 너무 많습니다. 잠시 후 다시 시도하세요.' };
+    const authErr = (e) => AUTH_MSG[e.code] || `오류: ${e.code || e.message}`;
+
+    $('#login-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      $('#login-msg').className = 'msg'; $('#login-msg').textContent = '로그인 중…';
+      try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, $('#pw').value); }
+      catch (e) { $('#login-msg').className = 'msg err'; $('#login-msg').textContent = authErr(e); }
+    });
+    $('#create').addEventListener('click', async () => {
+      const pw = $('#pw').value;
+      if (pw.length < 6) { $('#login-msg').className = 'msg err'; $('#login-msg').textContent = '먼저 사용할 비밀번호(6자 이상)를 입력하세요.'; return; }
+      $('#login-msg').className = 'msg'; $('#login-msg').textContent = '관리자 계정을 만드는 중…';
+      try { await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, pw); }
+      catch (e) { $('#login-msg').className = 'msg err'; $('#login-msg').textContent = authErr(e); }
+    });
+    $('#logout').addEventListener('click', () => signOut(auth));
+    $('#recheck').addEventListener('click', () => check(auth.currentUser, true));
+    $('#reload').addEventListener('click', loadAll);
+
+    async function check(user, force = false) {
+      if (!user || user.isAnonymous) { $('#logout').hidden = true; show('#login'); return; }
+      $('#logout').hidden = false;
+      const tok = await user.getIdTokenResult(force);
+      if (tok.claims.admin !== true) {
+        $('#pending-uid').textContent = `계정 UID: ${user.uid}`;
+        $('#pending-msg').textContent = force ? '아직 권한이 없습니다.' : '';
+        show('#pending'); return;
+      }
+      show('#dash'); loadAll();
+    }
+    onAuthStateChanged(auth, (u) => check(u));
+
+    // ── 게임 설정 ──
+    async function loadConfig() {
+      const s = await getDoc(doc(db, 'config', 'game'));
+      const c = s.exists() ? s.data() : {};
+      $('#c-twist').value = Math.round((c.twistRate ?? 0.5) * 100);
+      $('#c-plea').value = c.plea ?? 45;
+      $('#c-glass').value = c.glass ?? 5;
+      $('#c-notice').value = c.notice ?? '';
+    }
+    $('#cfg-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v)));
+      try {
+        await setDoc(doc(db, 'config', 'game'), {
+          twistRate: clamp($('#c-twist').value, 0, 100) / 100,
+          plea: clamp($('#c-plea').value, 0, 100),
+          glass: Math.round(clamp($('#c-glass').value, 3, 9)),
+          notice: $('#c-notice').value.trim(),
+          updatedAt: serverTimestamp(),
+        });
+        $('#cfg-msg').className = 'msg ok'; $('#cfg-msg').textContent = '저장했습니다.';
+      } catch (e) { $('#cfg-msg').className = 'msg err'; $('#cfg-msg').textContent = `저장 실패: ${e.code || e.message}`; }
+    });
+
+    // ── 데이터 ──
+    async function loadAll() {
+      $('#cards').innerHTML = '<span class="note">불러오는 중…</span>';
+      try {
+        await loadConfig();
+        const [us, rs] = await Promise.all([
+          getDocs(query(collection(db, 'users'), orderBy('lastPlayedAt', 'desc'), limit(200))),
+          getDocs(query(collection(db, 'runs'), orderBy('updatedAt', 'desc'), limit(300))),
+        ]);
+        const users = us.docs.map((d) => d.data());
+        const runs = rs.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderSummary(users, runs); renderRuns(runs); renderUsers(users); renderCases(runs);
+      } catch (e) { $('#cards').innerHTML = `<span class="bad">불러오기 실패: ${esc(e.code || e.message)}</span>`; }
+    }
+
+    function renderSummary(users, runs) {
+      const sum = (k) => users.reduce((n, u) => n + (u[k] || 0), 0);
+      const judged = sum('judged'), correct = sum('correct'), tj = sum('twistsJudged'), tc = sum('twistsCorrect');
+      const best = users.reduce((n, u) => Math.max(n, u.best || 0), 0);
+      const card = (v, t) => `<div class="card"><b>${v}</b><span>${t}</span></div>`;
+      $('#cards').innerHTML = card(users.length, '플레이어') + card(sum('runs'), '시작한 판') + card(judged, '총 판결')
+        + card(pct(correct, judged), '정답률') + card(pct(tc, tj), `반전 시나리오 정답률 (${tj}건)`) + card(best, '최고 연속 심판');
+      $('#scope-note').textContent = `최근 플레이어 ${users.length}명 · 최근 판 ${runs.length}개 기준`;
+    }
+
+    function renderRuns(runs) {
+      $('#runs').innerHTML = '<tr><th>시각</th><th>플레이어</th><th>판결</th><th>정답</th><th>연속</th><th>상태</th><th>사건</th></tr>'
+        + (runs.length ? runs.slice(0, 80).map((r) => {
+          const cs = r.cases || [];
+          const list = cs.map((c) => `<div>${c.correct ? '<span class="ok">✅</span>' : '<span class="bad">❌</span>'} 「${esc(c.title)}」 ${esc(c.name)} → ${V[c.verdict] || c.verdict} (진실 ${V[c.truth] || c.truth}${c.twist ? ', <span class="tw">반전</span>' : ''} · 질문 ${c.used}${c.plea ? (c.flipped ? ' · 변론에 번복' : ' · 변론 고수') : ''})</div>`).join('');
+          return `<tr><td>${when(r.updatedAt)}</td><td class="uid">${esc((r.uid || '').slice(0, 8))}</td><td>${r.judged ?? cs.length}</td><td>${r.correct ?? 0}</td><td>${r.streak ?? 0}</td>
+            <td>${r.over ? `<span class="bad">게임 오버</span>${r.rank ? ` · ${esc(r.rank)}` : ''}` : '<span class="ok">진행/중단</span>'}</td>
+            <td class="wrap"><details><summary>${cs.length}건 보기</summary>${list}</details></td></tr>`;
+        }).join('') : '<tr><td colspan="7" class="note">아직 기록이 없습니다.</td></tr>');
+    }
+
+    function renderUsers(users) {
+      $('#users').innerHTML = '<tr><th>플레이어</th><th>판</th><th>판결</th><th>정답률</th><th>반전 정답률</th><th>최고 연속</th><th>만난 사건</th><th>처음</th><th>마지막</th></tr>'
+        + (users.length ? users.map((u) => `<tr><td class="uid">${esc((u.uid || '').slice(0, 8))}</td><td>${u.runs || 0}</td><td>${u.judged || 0}</td><td>${pct(u.correct || 0, u.judged || 0)}</td>
+          <td>${pct(u.twistsCorrect || 0, u.twistsJudged || 0)}</td><td>${u.best || 0}</td><td>${(u.seen || []).length}/39</td><td>${when(u.createdAt)}</td><td>${when(u.lastPlayedAt)}</td></tr>`).join('')
+          : '<tr><td colspan="9" class="note">아직 플레이어가 없습니다.</td></tr>');
+    }
+
+    function renderCases(runs) {
+      const m = new Map();
+      for (const r of runs) for (const c of r.cases || []) {
+        const e = m.get(c.id) || { id: c.id, title: c.title, n: 0, ok: 0, tn: 0, tok: 0 };
+        e.n++; if (c.correct) e.ok++; if (c.twist) { e.tn++; if (c.correct) e.tok++; }
+        m.set(c.id, e);
+      }
+      const rows = [...m.values()].sort((a, b) => b.n - a.n);
+      $('#cases').innerHTML = '<tr><th>사건</th><th>판결</th><th>정답률</th><th>반전판 판결</th><th>반전판 정답률</th></tr>'
+        + (rows.length ? rows.map((e) => `<tr><td>「${esc(e.title)}」 <span class="uid">${esc(e.id)}</span></td><td>${e.n}</td><td>${pct(e.ok, e.n)}</td><td>${e.tn}</td><td>${pct(e.tok, e.tn)}</td></tr>`).join('')
+          : '<tr><td colspan="5" class="note">아직 기록이 없습니다.</td></tr>');
+    }
+  </script>
+</body>
+</html>

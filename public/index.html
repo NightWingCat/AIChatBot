@@ -178,6 +178,7 @@
     .case-meta { font-size: 12.5px; color: var(--heaven); }
     .case-meta b { color: var(--hell); font-weight: normal; }
     .brief { font-size: 12.5px; color: var(--ink); margin-top: 4px; }
+    .my-record { font-size: 15px; color: #ffe27a; margin: 6px 0 0; }
     .ledger { flex: none; background: var(--panel-2); padding: 7px 10px; border-left: 3px solid var(--gold); font-size: 15px; line-height: 1.4; animation: deedsin .35s ease-out; }
     .ledger .lbl { display: block; font-size: 12.5px; color: var(--gold); }
     .ledger .good { display: block; color: #a8ffd0; }
@@ -305,6 +306,7 @@
               <button type="button" id="start-btn" class="px-btn gold big">▶ 심판 시작</button>
               <button type="button" id="howto-btn" class="px-btn">? 플레이 방법</button>
             </div>
+            <p class="my-record" id="my-record" hidden></p>
             <p class="blink">PRESS START</p>
           </div>
         </div>
@@ -412,6 +414,7 @@
 
   <div id="toast" class="toast px-box" hidden></div>
 
+  <script type="module" src="js/hg-db.js"></script>
   <script>
   'use strict';
 
@@ -1810,9 +1813,10 @@
   },
 /*ALT-END*/
   };
+  const GAME = { twistRate: 0.5 }; // 관리자 페이지(config/game)에서 바뀔 수 있음
   function withTwist(c) {
     const t = ALT[c.id];
-    if (!t || Math.random() < 0.5) return c;
+    if (!t || Math.random() >= GAME.twistRate) return c;
     return {
       ...c, truth: t.truth, reveal: t.reveal, twist: true,
       facts: c.facts.map((f) => (t.facts[f.id] ? { ...f, ...t.facts[f.id] } : f)),
@@ -2851,9 +2855,8 @@
    *  7. 게임 흐름 — 맞히면 다음 망자로 릴레이, 틀리면 게임 오버
    * ════════════════════════════════════════════════════════════════ */
   const V = { heaven: '☁ 천국', hell: '🔥 지옥' };
-  const SITE = /^https?:/.test(location.protocol) ? location.origin : 'https://hellgate-reaper.vercel.app';
-  // Firebase Hosting은 정적 파일만 올라가므로, AI 심문 API는 Vercel 서버를 부른다
-  const API_BASE = /(\.web\.app|\.firebaseapp\.com)$/.test(location.hostname) ? 'https://hellgate-reaper.vercel.app/' : '';
+  const SITE = /^https?:/.test(location.protocol) ? location.origin : 'https://kg-jsy-deploy.web.app';
+  const API_BASE = ''; // AI 심문 API는 같은 출처의 /api (로컬 서버 · Firebase Functions)
   function hourglassSVG(full) {
     const f = full ? '#ffd35a' : '#3a2a40', fr = full ? '#f1dca7' : '#6b4f6f';
     return `<svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true" data-full="${full ? 1 : 0}">
@@ -2997,6 +3000,7 @@
     Object.assign(S, { streak: 0, caseNo: 0, run: [], truthUsed: false, pools: { normal: [], group: [], animal: [] } });
     $('#title-ui').hidden = true; $('#tag-reaper').hidden = false; $('#scale-label').hidden = false;
     $('#chat').innerHTML = '';
+    window.HGDB?.startRun();
     chatAdd('sys', '⚖ 우측 상단의 저울은 망자의 대답이 진실인지 거짓인지에 따라 기운다. 어느 쪽 접시가 진실인지는 망자마다 바뀐다.\n📜 오른쪽 위 장부의 선행·악행은 모두 사실 — 그 일을 물었는데 망자가 부정하면, 저울이 기운 쪽이 거짓 접시다. [⚖ 진실만을 말하게 한다]는 게임 중 단 1번.');
     nextCase();
   }
@@ -3153,6 +3157,10 @@
     const used = S.qMax - S.qLeft;
     S.run.push({ title: c.title, name: c.name, verdict: v, truth: c.truth, twist: !!c.twist, correct, used, plea: S.pleaHappened, flipped: S.pleaFlipped });
     S.phase = 'verdict'; hideBubbles();
+    { // Firestore: 판결 한 건 + 진척도 (실패해도 게임은 계속)
+      const streak = correct ? S.streak + 1 : S.streak;
+      window.HGDB?.recordVerdict({ ...S.run[S.run.length - 1], id: c.id, streak, best: Math.max(S.best, streak), rank: correct ? null : rankTitle(S.streak) });
+    }
     if (correct) {
       S.streak++; S.best = Math.max(S.best, S.streak); store.set('hg.best', S.best);
       setEffect(v === 'heaven' ? 'heaven' : 'hellwin', 2000);
@@ -3242,8 +3250,34 @@
     requestAnimationFrame(frame);
     renderHUD();
     chatAdd('sys', '사신이여, 지옥문 앞에 망자들이 줄을 섰다. [▶ 심판 시작]을 눌러라.');
-    try { const r = await fetch(`${API_BASE}api/config`); if (r.ok) serverAI = !!(await r.json()).ai; } catch { /* 파일로 열었거나 서버 없음 */ }
+    try { const r = await fetch(`${API_BASE}api/config`); if (r.ok && /json/.test(r.headers.get('content-type') || '')) serverAI = !!(await r.json()).ai; } catch { /* 파일로 열었거나 서버 없음 */ }
     renderHUD();
+    // Firebase(있으면): 관리자 게임 설정 + 내 진척도
+    const DB = await new Promise((resolve) => {
+      if (window.HGDB) return resolve(window.HGDB);
+      addEventListener('hgdb-ready', () => resolve(window.HGDB), { once: true });
+      setTimeout(() => resolve(window.HGDB || null), 8000);
+    });
+    if (!DB) return;
+    const cfg = await DB.loadConfig();
+    if (cfg) {
+      if (typeof cfg.twistRate === 'number') GAME.twistRate = Math.min(1, Math.max(0, cfg.twistRate));
+      if (!store.get('hg.settings', null)) { // 직접 설정을 바꾼 적 없는 플레이어에게만 기본값으로 적용
+        if (cfg.plea != null) settings.plea = +cfg.plea;
+        if (cfg.glass != null) settings.glass = +cfg.glass;
+      }
+      if (cfg.notice) chatAdd('sys', `📢 ${cfg.notice}`);
+    }
+    const p = await DB.loadProgress();
+    if (p) {
+      S.best = Math.max(S.best, p.best || 0); store.set('hg.best', S.best);
+      if (Array.isArray(p.seen)) store.set('hg.seen', [...new Set([...store.get('hg.seen', []), ...p.seen])]);
+      const acc = p.judged ? Math.round((p.correct / p.judged) * 100) : 0;
+      const el = $('#my-record');
+      el.textContent = `📜 내 기록 — ${p.runs || 0}판 · 판결 ${p.judged || 0}건 · 정답률 ${acc}% · 최고 연속 ${p.best || 0}`;
+      el.hidden = false;
+      renderHUD();
+    }
   })();
   </script>
 </body>

@@ -1,0 +1,33 @@
+rules_version = '2';
+// 지옥문의 사신 — Firestore 보안 규칙
+//  · 플레이어(익명 로그인)는 자기 진척도(users/{uid})와 자기 판 기록(runs, uid 일치)만 읽고 쓴다
+//  · 관리자(커스텀 클레임 admin == true)는 전체를 읽고, 게임 설정(config)을 바꾸고, 기록을 지울 수 있다
+//  · 게임 설정(config)은 누구나 읽는다 (게임이 시작할 때 불러옴)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      allow delete: if isAdmin();
+    }
+
+    match /runs/{runId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.cases.size() <= 200;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.cases.size() <= 200;
+      allow delete: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
