@@ -2866,7 +2866,7 @@
     const who = c.group ? c.members.map((m) => m.name).join('·') : c.name;
     const B = $('#topic-board');
     B.innerHTML = `<span class="who">📜 ${esc(who)} · 사인: ${esc(c.cause)}<span class="lv">${'★'.repeat(c.level || 2)}${'☆'.repeat(3 - (c.level || 2))}</span></span>`
-      + `<div class="claim hell"><small>🐦‍⬛ 까마귀의 전언 — 이런 자는 🔥 지옥으로, 아니면 ☁ 천국으로</small>${esc(c.cond.text)} 지옥으로 보내라!</div>`
+      + `<div class="claim hell"><small>🐦‍⬛ 까마귀의 전언</small>${esc(c.cond.text)} 지옥으로 보내라!</div>`
       + '<div class="tokens" id="token-box"></div>'
 ;
     $('#crow-say').hidden = true;
@@ -2900,7 +2900,7 @@
       el.classList.toggle('verifiable', !!a && !a.checked && (S.tokens || 0) > 0 && S.phase === 'ask');
     });
     const box = $('#token-box');
-    if (box) box.textContent = `🔍 진실 판별권 ${S.tokens || 0}장${S.tokens ? ' — 채팅의 망자 대답을 눌러라' : ''}`;
+    if (box) box.textContent = `🔍 진실 판별권 ${S.tokens || 0}장 — 망자가 한 대화를 클릭하여 진실인지 거짓인지 확인하라`;
   }
   function verifyAnswer(aid) {
     const a = S.answers?.[aid], el = document.querySelector(`#chat .m.s[data-aid="${aid}"]`);
