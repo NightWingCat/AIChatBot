@@ -106,6 +106,27 @@ if (ALT) {
   const missing = cases.filter((c) => !ALT[c.id]).map((c) => c.id);
   console.log(`반전 시나리오 ${Object.keys(ALT).length}개${missing.length ? ` (없음: ${missing.join(', ')})` : ''}`);
 }
+// 심문 주제(TOPICS) 검사: 천국·지옥 주제 각 1개, 증거는 진실 쪽 2개 이상·반대쪽 1개 이하
+if (!process.argv[2]) {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  const a = html.indexOf('const TOPICS = '), b = html.indexOf('\n  };', a);
+  const TOPICS = a < 0 ? {} : eval('(' + html.slice(a + 15, b + 4) + ')');
+  for (const c of cases) {
+    const err = (m) => errors.push(`[topic:${c.id}] ${m}`);
+    const t = TOPICS[c.id];
+    if (!t) { err('심문 주제 없음'); continue; }
+    if (!t[0] || !t[1] || [...t[0]].length > 18 || [...t[1]].length > 18) err('천국·지옥 주제는 1~18자');
+    [[t[2], c.truth, '기본'], [t[3], ALT?.[c.id]?.truth, '반전']].forEach(([s, truth, w]) => {
+      if (!truth) return;
+      if (typeof s !== 'string' || !/^[hl.]{5}$/.test(s)) { err(`${w} 증거 문자열 형식 (h/l/. 5자)`); return; }
+      const n = { heaven: (s.match(/h/g) || []).length, hell: (s.match(/l/g) || []).length };
+      const other = truth === 'heaven' ? 'hell' : 'heaven';
+      if (n[truth] < 2) err(`${w}: 진실(${truth}) 쪽 증거가 2개 미만 (${s})`);
+      if (n[other] > 1) err(`${w}: 반대(${other}) 쪽 증거가 2개 이상 (${s})`);
+    });
+  }
+  console.log(`심문 주제 ${Object.keys(TOPICS).length}개`);
+}
 console.log(`${cases.length} cases — heaven ${cases.filter((c) => c.truth === 'heaven').length} / hell ${cases.filter((c) => c.truth === 'hell').length}`);
 if (errors.length) { console.log(errors.join('\n')); process.exit(1); }
 console.log('OK');

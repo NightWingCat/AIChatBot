@@ -201,8 +201,23 @@
     .bubble.ally::after { box-shadow: 3px 0 0 #3a6ea8, -3px 0 0 #3a6ea8, 0 3px 0 #3a6ea8; }
     .ledger { flex: none; background: var(--panel-2); padding: 7px 10px; border-left: 3px solid var(--gold); font-size: 15px; line-height: 1.4; animation: deedsin .35s ease-out; }
     .ledger .lbl { display: block; font-size: 12.5px; color: var(--gold); }
-    .ledger .good { display: block; color: #a8ffd0; }
-    .ledger .bad { display: block; color: #ffab9c; }
+    .ledger .topic { display: flex; align-items: center; gap: 6px; margin-top: 3px; padding: 3px 6px; background: rgba(0,0,0,.25); transition: background .3s, box-shadow .3s; }
+    .ledger .topic .t { flex: 1; }
+    .ledger .topic.heaven { color: #bfe8ff; }
+    .ledger .topic.hell { color: #ffb4a4; }
+    .ledger .topic .pips { flex: none; letter-spacing: 2px; font-size: 14px; }
+    .ledger .topic .pips i { font-style: normal; opacity: .35; }
+    .ledger .topic .pips i.on { opacity: 1; text-shadow: 0 0 6px currentColor; }
+    .ledger .topic .pips i.pop { animation: pippop .5s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes pippop { from { transform: scale(2.2); } to { transform: scale(1); } }
+    .ledger .topic .stamp { flex: none; display: none; font-size: 12px; padding: 0 5px; border: 2px solid currentColor; transform: rotate(-6deg); }
+    .ledger .topic.proven { box-shadow: inset 0 0 0 2px currentColor; }
+    .ledger .topic.heaven.proven { background: rgba(70,150,230,.28); }
+    .ledger .topic.hell.proven { background: rgba(220,70,40,.28); }
+    .ledger .topic.proven .stamp { display: inline-block; }
+    .ledger .rule { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-dim); }
+    #verdict .px-btn.proven { animation: provenglow 1.2s ease-in-out infinite; }
+    @keyframes provenglow { 50% { filter: brightness(1.35); box-shadow: 0 0 14px currentColor; } }
     @keyframes deedsin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
     .chat { flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; font-size: 16.5px; }
     .chat .m { padding: 5px 8px; max-width: 92%; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
@@ -314,9 +329,9 @@
           <div class="tags right" id="tags-right"></div>
           <div id="crow-say" class="crow-say" hidden aria-live="polite"></div>
           <div class="scale-label" id="scale-label" hidden>
-            <b>⚖ 진실·거짓의 저울</b>
-            <span>진실 쪽은 망자마다 바뀐다</span>
-            <span id="scale-log" class="scale-log">아직 기울지 않았다</span>
+            <b>⚖ 영혼의 저울</b>
+            <span>☁ 천국 · 지옥 🔥</span>
+            <span id="scale-log" class="scale-log">증거 0 : 0</span>
           </div>
           <div id="bubble-reaper" class="bubble reaper" hidden></div>
           <div id="bubble-sinner" class="bubble sinner" hidden></div>
@@ -462,7 +477,9 @@
     <div class="dlg px-box">
       <h2 style="color:var(--gold)">? 플레이 방법</h2>
       <ol class="help-list">
-        <li><b>까마귀 전령</b>이 망자의 사인을 전하면, 오른쪽 위 <b>📜 장부</b>에 <b><span style="color:#a8ffd0">선행</span> 하나, <span style="color:#ffab9c">악행</span> 하나</b>가 적힙니다. 이 행실은 <b>모두 사실</b>입니다 — 망자에게 그 일을 물었을 때 부정하면, 저울이 기운 쪽이 <b>거짓 접시</b>입니다.</li>
+        <li><b>까마귀 전령</b>이 망자의 사인을 짧게 전하면, 오른쪽 위 <b>📜 심문 주제</b>에 <b style="color:#bfe8ff">☁ 천국 주제</b> 하나, <b style="color:#ffb4a4">🔥 지옥 주제</b> 하나가 뜹니다. <b>둘 중 하나만 진실</b>입니다.</li>
+        <li>질문으로 정황이 드러날 때마다 그 정황이 어느 쪽 <b>증거 ●</b>인지 표시되고, <b>⚖ 영혼의 저울</b>이 그쪽으로 기웁니다. <b>증거 ●● 두 개가 먼저 모인 쪽이 진실</b> — 그쪽으로 보내세요. 반대쪽 증거는 많아야 하나뿐인 미끼입니다.</li>
+        <li>망자가 <b>거짓말</b>을 하면 저울이 요동칩니다(증거 없음). 같은 걸 다시 캐물으세요.</li>
         <li>질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 대답이 끝나면 지금 상황에 맞는 질문 3개가 바로 떠오릅니다(직접 써도 됩니다).</li>
         <li>드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 픽셀 태그</b>로 붙습니다. 모아서 <b style="color:var(--heaven)">천국</b> 또는 <b style="color:var(--hell)">지옥</b>을 선고하세요.</li>
         <li><b>🔒 구글 로그인</b> — 심판을 시작하려면 구글 로그인이 필요합니다. 진척도·판 기록이 계정에 저장됩니다.</li>
@@ -470,7 +487,7 @@
         <li><b>🕯 동료 사신의 길잡이</b> — 게임 오버된 망자에 동료에게 한마디(40자)를 남길 수 있습니다. 다른 사신이 그 망자를 만나면 왼쪽에 반투명한 동료 사신이 나타나 말을 겁니다. 믿을지는 당신의 몫.</li>
         <li><b>🔀 반전 시나리오</b> — 같은 망자를 다시 만나도 속사정이 다를 수 있습니다(절반 확률). 지난번 정답을 믿지 말고 다시 심문하세요.</li>
         <li><b>심판 기준</b> — 천국행도 작은 흠(장난·실수·규정 위반)은 있고, 지옥행도 작은 선행은 있습니다. 가를 것은 <b style="color:var(--hell)">일부러 남을 해치고 뉘우치지 않았는가</b>, <b style="color:var(--heaven)">남을 위해 무언가를 감수했는가</b>입니다.</li>
-        <li><b style="color:#8fe3ff">⚖ 진실만을 말하게 한다</b> — 게임 중 단 1번. 결정적인 망자에게 아껴 쓰세요. 다음 질문 한 번은 무엇을 묻든 망자가 진실만 답하고, 저울의 어느 쪽이 진실인지도 알 수 있습니다.</li>
+        <li><b style="color:#8fe3ff">⚖ 진실만을 말하게 한다</b> — 게임 중 단 1번. 결정적인 망자에게 아껴 쓰세요. 다음 질문 한 번은 무엇을 묻든 망자가 거짓말도 얼버무림도 없이 진실만 답합니다.</li>
         <li>판결 순간 망자가 <b>‼ 최후의 변론</b>으로 태세를 바꿀 수 있습니다. 고수할지, 번복할지.</li>
         <li>맞히면 바로 다음 망자가 이어서 옵니다(릴레이). 틀리면 <b style="color:var(--hell)">사신 처벌</b>과 함께 게임 오버 — 기록을 공유하세요.</li>
       </ol>
@@ -1880,15 +1897,69 @@
   },
 /*ALT-END*/
   };
+  /* 심문 주제: 망자마다 ☁ 천국 의혹 하나, 🔥 지옥 의혹 하나 — 둘 중 하나만 진실
+   *  [천국 주제, 지옥 주제, 기본 시나리오 증거, 반전 시나리오 증거]
+   *  증거 문자열 = f1~f5 정황이 드러났을 때 어느 쪽 증거가 되는지 (h 천국 · l 지옥 · . 증거 아님)
+   *  규칙: 진실 쪽 증거 2개 이상, 반대쪽(미끼) 1개 이하 → 증거 ●● 두 개가 먼저 모이는 쪽이 늘 진실 */
+  const TOPICS = {
+    phone: ['친구를 구하려 애썼다', '빠진 친구를 찍어 조롱했다', 'hhhhl', '.lhll'],
+    donor: ['아이들을 위해 진심으로 기부했다', '기부 뒤에서 아이들을 해쳤다', 'llll.', 'hlhh.'],
+    bread: ['빵값을 치르고 남을 먹였다', '빵을 훔쳐 제 잇속을 챙겼다', 'hhhh.', 'llhl.'],
+    courier: ['목숨 걸고 이웃을 구했다', '불을 내고 공을 가로챘다', '.llll', '.lh.h'],
+    leak: ['주민을 지키려 비리를 알렸다', '회사 자료로 돈을 챙겼다', 'hhhlh', 'lll.h'],
+    son: ['아버지 뜻대로 끝까지 모셨다', '유산을 노려 아버지를 버렸다', 'lllhl', 'hlh.h'],
+    ramen: ['손님을 위해 가게 밖으로 내보냈다', '취한 손님을 내쫓고 잇속을 챙겼다', 'hhh..', 'lhll.'],
+    jake: ['학부모·강사를 위해 애썼다', '수강료를 챙겨 도망치려 했다', 'lllll', '.hl.h'],
+    volunteer: ['진심으로 노인들을 도왔다', '봉사를 꾸며 후원금을 챙겼다', 'llllh', 'hhl.h'],
+    bikers: ['아이를 살리려 달렸다', '아이를 치고 달아났다', 'hhhl.', 'l.l.l'],
+    dog: ['아이를 구하려 끌어냈다', '아이를 물어 다치게 했다', 'hhhhl', 'll.l.'],
+    cat: ['몰래 남을 감싸고 도왔다', '강아지에게 누명을 씌웠다', 'llll.', 'lhhh.'],
+    monkey: ['불길 속 동물들을 구했다', '불난 틈에 제 배만 채웠다', '.hhlh', '.ll.l'],
+    taxi: ['피해자를 찾아 돈을 돌려줬다', '가방 속 돈을 챙기려 했다', 'hhhhl', '.ll..'],
+    guard: ['할아버지를 살리려 택배를 열었다', '남의 택배를 뜯어 빼돌렸다', 'hhhlh', '.ll.l'],
+    florist: ['외로운 빈소에 꽃을 놓았다', '장례 꽃을 재활용해 팔았다', '.hhlh', '.ll.l'],
+    nurse: ['환자를 지키느라 자리를 비웠다', '제 볼일로 환자를 위험에 빠뜨렸다', 'hhlhh', 'll.lh'],
+    tutor: ['가난한 학생 원비를 대신 냈다', '학생들 원비를 빼돌렸다', 'hlhhh', 'llllh'],
+    webtoon: ['후원금을 어시 수술비로 썼다', '후원금을 챙겨 독자를 속였다', 'lhhhh', 'llhll'],
+    trainer: ['어르신들을 진심으로 도왔다', '무료 수업으로 보조제를 팔았다', '.lllh', '.hhh.'],
+    pharmacist: ['약값을 메워 어르신을 살폈다', '몰래 섞은 약으로 어르신을 해쳤다', '.lllh', '.hlhh'],
+    manager: ['멤버들을 몰래 지켜 줬다', '멤버들의 돈과 자유를 빼앗았다', 'hllll', '.hhhl'],
+    landlord: ['세입자를 살리려 애썼다', '돈이 아까워 세입자를 위험에 뒀다', 'llllh', '.hhlh'],
+    resell: ['구매자를 지키려 애썼다', '고장품을 팔고 계정을 갈아탔다', 'llllh', 'hhlh.'],
+    hiking: ['다친 회원을 끝까지 챙겼다', '다친 회원을 산에 버렸다', 'lhlll', 'l.hhh'],
+    boarder: ['할머니 돈을 지키려 했다', '사기단을 도와 통장을 훔쳤다', 'hh.lh', 'll..l'],
+    potter: ['제자를 끝까지 감쌌다', '제자 작품을 훔쳐 누명을 씌웠다', 'llhll', 'hh.lh'],
+    surfer: ['음주운전을 막으려 싸웠다', '앙심에 때리고 지갑을 털었다', 'hhhlh', 'llh.l'],
+    antique: ['할머니들을 몰래 도왔다', '할머니들의 보물을 속여 빼돌렸다', 'lllhl', 'hh.hl'],
+    kimjang: ['땅과 김치로 남을 지켰다', '재산과 지원금을 빼돌렸다', 'hhhl.', 'lhl..'],
+    wedding: ['사기 신랑에게서 축의금을 지켰다', '축의금을 가로채 달아났다', 'hhhlh', '.ll.l'],
+    treasure: ['다친 이장을 구하려 했다', '후원금을 챙기고 이장을 버렸다', 'llhll', 'lh.hh'],
+    nightshop: ['불 속에서 이웃을 구했다', '보험금을 노려 불을 질렀다', 'llhll', 'lh.hh'],
+    yeontan: ['할아버지를 끝까지 지켰다', '앙심에 할아버지를 외면했다', 'hhlhh', 'h..ll'],
+    choco: ['주인들 물건을 지켜 줬다', '훔쳐 놓고 찾아 준 척했다', 'lllh.', 'lhh.h'],
+    boss: ['새끼 고양이들을 돌봤다', '제 욕심에 남을 해쳤다', 'hhhlh', 'hll.l'],
+    mochi: ['앵무새를 지키려 싸웠다', '질투로 집사와 이웃을 해쳤다', 'lllhl', 'lhh.h'],
+    kkambo: ['소매치기에게서 지갑을 되찾았다', '소매치기와 한패였다', 'hhlh.', 'll.l.'],
+    mango: ['학대받는 동물들을 지켰다', '간식 욕심에 남을 다치게 했다', 'lllh.', 'lhh..'],
+  };
+  function withTopics(c) {
+    const t = TOPICS[c.id];
+    if (!t) return c;
+    const s = c.twist ? t[3] : t[2];
+    const side = {};
+    c.facts.forEach((f, i) => { side[f.id] = s[i] === 'h' ? 'heaven' : s[i] === 'l' ? 'hell' : null; });
+    return { ...c, topics: { heaven: t[0], hell: t[1] }, side };
+  }
+
   const GAME = { twistRate: 0.5 }; // 관리자 페이지(config/game)에서 바뀔 수 있음
   function withTwist(c) {
     const t = ALT[c.id];
-    if (!t || Math.random() >= GAME.twistRate) return c;
-    return {
+    if (!t || Math.random() >= GAME.twistRate) return withTopics(c);
+    return withTopics({
       ...c, truth: t.truth, reveal: t.reveal, twist: true,
       facts: c.facts.map((f) => (t.facts[f.id] ? { ...f, ...t.facts[f.id] } : f)),
       deeds: t.deeds || c.deeds,
-    };
+    });
   }
 
   /* ════════════════════════════════════════════════════════════════
@@ -2450,32 +2521,42 @@
       const ex = cx + Math.cos(a) * L * sg, ey = cy + Math.sin(a) * L * sg;
       for (let yy = 0; yy < 12; yy += 2) { R(ex - 5 + yy * 0.2, ey + yy, 1, 1, '#d8d0b0'); R(ex + 5 - yy * 0.2, ey + yy, 1, 1, '#d8d0b0'); }
       R(ex - 8, ey + 12, 17, 2, '#e0b44a'); R(ex - 6, ey + 14, 13, 2, '#a07a20'); R(ex - 8, ey + 12, 17, 1, '#fff0b0');
-      R(ex - 1, ey + 9, 3, 3, i === 0 ? '#5ab0ff' : '#4ade80'); R(ex - 1, ey + 9, 1, 1, '#ffffff');
+      const col = i === 0 ? '#8fd8ff' : '#ff6a4a';
+      R(ex - 1, ey + 9, 3, 3, col); R(ex - 1, ey + 9, 1, 1, '#ffffff');
+      const n = Math.min(S.ev?.[i === 0 ? 'heaven' : 'hell'] || 0, 4); // 접시 위 증거 추
+      for (let k = 0; k < n; k++) { R(ex - 7 + k * 4, ey + 8, 3, 4, col); R(ex - 7 + k * 4, ey + 8, 3, 1, '#ffffff'); }
     });
   }
-  // 저울 기울기 기록: 질문 번호별로 ◀ / ▶ / ─ 를 남겨 유저가 기억하지 않아도 되게
-  const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+  // 영혼의 저울: 왼쪽 ☁ 천국 접시, 오른쪽 🔥 지옥 접시. 드러난 증거만큼 그쪽으로 기운다
   function renderScaleLog() {
-    $('#scale-log').textContent = S.scaleLog?.length
-      ? '기록: ' + S.scaleLog.map((e) => `${e.side === 'L' ? '좌' : e.side === 'R' ? '우' : '수평'}${e.truth ? '(진실)' : ''}`).join(', ')
-      : '아직 기울지 않았다';
+    const e = S.ev || { heaven: 0, hell: 0 };
+    $('#scale-log').textContent = `증거 ${e.heaven} : ${e.hell}`;
+    S.scaleTarget = Math.max(-0.4, Math.min(0.4, (e.hell - e.heaven) * 0.17));
   }
-  function tiltScale(isTruth, q = '', truthTime = false) {
-    SFX.scale();
-    const short = q.length > 16 ? q.slice(0, 15) + '…' : q;
-    const tag = short ? `「${short}」 → ` : '';
-    if (isTruth === null) {
-      S.scaleTarget = 0; S.scaleVel = (S.scaleVel || 0) + (Math.random() < 0.5 ? -0.09 : 0.09);
-      S.scaleLog.push({ n: S.qAsked, side: '-' }); renderScaleLog();
-      chatAdd('sys', `⚖ ${tag}저울이 흔들리다 제자리로 — 얼버무렸다`);
-      return;
+  // 대답이 끝난 뒤: 거짓말이면 저울이 요동치고(증거 없음), 얼버무리면 제자리
+  function weighAnswer(r) {
+    if (r.lie === true) {
+      SFX.scale();
+      S.scaleVel = (S.scaleVel || 0) + (Math.random() < 0.5 ? -0.32 : 0.32);
+      setTimeout(() => { S.scaleVel = (S.scaleVel || 0) - 0.28; }, 260);
+      chatAdd('fact', '⚖ 저울이 요동친다 — 거짓말이다! 같은 걸 다시 캐물어라.');
+    } else if (r.lie === null) {
+      S.scaleVel = (S.scaleVel || 0) + (Math.random() < 0.5 ? -0.07 : 0.07);
+      chatAdd('sys', '⚖ 저울이 그대로다 — 얼버무렸다');
     }
-    const side = isTruth ? S.scaleSide : S.scaleSide === 'L' ? 'R' : 'L';
-    S.scaleTarget = side === 'L' ? -0.36 : 0.36;
-    S.scaleLog.push({ n: S.qAsked, side, truth: truthTime }); renderScaleLog();
-    const where = side === 'L' ? '◀ 좌측(푸른 접시)' : '우측(초록 접시) ▶';
-    chatAdd('fact', `⚖ ${tag}저울이 ${where}으로 기울었다!${truthTime ? ' — 진실만을 말한 답이니, 이쪽이 진실의 접시다!' : ''}`);
   }
+  // 정황 하나가 드러날 때: 그 정황이 어느 쪽 증거인지 저울과 심문 주제 카드에 올린다
+  function addEvidence(f) {
+    const side = S.c.side?.[f.id];
+    if (!side) return;
+    S.ev[side]++;
+    SFX.scale();
+    renderScaleLog(); renderTopics(side);
+    const proven = S.ev[side] === 2;
+    chatAdd('fact', `${side === 'heaven' ? '☁ 천국' : '🔥 지옥'} 증거 +1 — 「${S.c.topics[side]}」${proven ? ' ✔ 입증!' : ''}`);
+    return proven ? side : null;
+  }
+  const provenBanner = (side) => banner(`${side === 'heaven' ? '☁ 천국 주제 입증!' : '🔥 지옥 주제 입증!'}<small>${esc(S.c.topics[side])}</small>`, side === 'heaven' ? 'blue' : 'red', 1300);
 
   // ── 사신의 전령: 나뭇가지 위 까마귀 ──
   const CROW_X = 46, CROW_Y = 30;
@@ -2722,18 +2803,35 @@
     const who = c.group
       ? `${c.members.map((m) => m.name).join(', ')}. ${['', '하나', '둘', '셋', '넷'][c.members.length] || c.members.length + '명'}이 함께 왔소`
       : c.species ? `${c.name}, ${c.age} ${c.species}` : `${c.name}, ${c.age}세${c.lang === 'ja' ? ', 일본에서 온 자' : c.lang === 'en' ? ', 미국에서 온 자' : ''}`;
-    return `${who}. 사인은 ${c.cause}.\n${c.death}`;
+    return c.topics
+      ? `${who}. 사인은 ${c.cause}.\n천국이냐 지옥이냐 — 두 의혹 중 하나만 진실이오.`
+      : `${who}. 사인은 ${c.cause}.\n${c.death}`;
   }
 
-  // 전령이 전하는 장부의 행실: 선행 하나·악행 하나, 둘 다 사실 → 망자가 부정하는지로 저울의 거짓 접시를 가늠
-  function showDeeds(c) {
-    if (!c.deeds || S.c !== c) return;
+  // 심문 주제 카드: 짧은 사인 + ☁ 천국 주제 · 🔥 지옥 주제. 증거 ●● 두 개가 먼저 모이는 쪽이 진실
+  function showTopics(c) {
+    if (!c.topics || S.c !== c) return;
     // 말풍선·배너에 가리지 않도록 오른쪽 패널 맨 위에 고정해 둔다
     const L = $('#ledger');
-    L.innerHTML = `<span class="lbl">📜 ${esc(c.group ? '망자들' : c.name)}의 장부 — 적힌 행실은 모두 사실</span><span class="good">✔ 선행 · ${esc(c.deeds.good)}</span><span class="bad">✖ 악행 · ${esc(c.deeds.bad)}</span>`;
+    const row = (side, icon, label) => `<span class="topic ${side}" data-side="${side}"><span class="t">${icon} <b>${label}</b> · ${esc(c.topics[side])}</span><span class="pips"></span><span class="stamp">입증</span></span>`;
+    L.innerHTML = `<span class="lbl">📜 ${esc(c.group ? c.members.map((m) => m.name).join('·') : c.name)} · 사인: ${esc(c.cause)}</span>`
+      + row('heaven', '☁', '천국 주제') + row('hell', '🔥', '지옥 주제')
+      + '<span class="rule">둘 중 하나만 진실 — 증거 ●● 두 개가 먼저 모인 쪽으로 보내라</span>';
     L.hidden = false;
     L.style.animation = 'none'; void L.offsetWidth; L.style.animation = '';
+    renderTopics();
     keepChatBottom();
+  }
+  function renderTopics(popSide) {
+    const L = $('#ledger');
+    for (const side of ['heaven', 'hell']) {
+      const n = S.ev?.[side] || 0;
+      const row = L.querySelector(`.topic[data-side="${side}"]`);
+      if (!row) continue;
+      row.querySelector('.pips').innerHTML = Array.from({ length: Math.max(2, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}${i === n - 1 && side === popSide ? ' pop' : ''}">${i < n ? '●' : '○'}</i>`).join('');
+      row.classList.toggle('proven', n >= 2);
+      $(`#${side}-btn`)?.classList.toggle('proven', n >= 2);
+    }
   }
 
   // 창 크기가 바뀌면 떠 있는 말풍선 위치를 다시 맞춘다
@@ -2873,7 +2971,7 @@
       '지옥문의 사신이 망자를 심문한다.',
       who,
       `[사건 개요 — 사신도 아는 내용] 사인: ${c.cause}. ${c.brief}`,
-      ...(c.deeds ? [`[전령이 사신에게 이미 알린 행실 — 둘 다 사실] 선행: ${c.deeds.good} / 악행: ${c.deeds.bad}. 사신이 이 일을 물으면 인정하거나(진실), 부정·축소할 수 있다(거짓).`] : []),
+      ...(c.topics ? [`[사신이 캐는 두 의혹 — 하나만 진실] 천국 쪽: ${c.topics.heaven} / 지옥 쪽: ${c.topics.hell}. 대놓고 물으면 자기에게 유리하게 둘러댈 수 있지만, 정황을 물으면 사실대로 답한다.`] : []),
       `[비밀 — 통째로 털어놓지 말 것] ${c.group ? '너희는' : '너는'} ${truth} ${c.reveal}`,
       '[드러낼 수 있는 정황 id: 내용]',
       ...c.facts.map((f) => `${f.id}${c.group ? `(${c.members[f.by ?? 0].name})` : ''}: ${f.a}`),
@@ -3090,7 +3188,7 @@
     $('#title-ui').hidden = true; $('#tag-reaper').hidden = false; $('#scale-label').hidden = false;
     $('#chat').innerHTML = '';
     window.HGDB?.startRun();
-    chatAdd('sys', '⚖ 우측 상단의 저울은 망자의 대답이 진실인지 거짓인지에 따라 기운다. 어느 쪽 접시가 진실인지는 망자마다 바뀐다.\n📜 오른쪽 위 장부의 선행·악행은 모두 사실 — 그 일을 물었는데 망자가 부정하면, 저울이 기운 쪽이 거짓 접시다. [⚖ 진실만을 말하게 한다]는 게임 중 단 1번.');
+    chatAdd('sys', '📜 오른쪽 위 ☁ 천국 주제와 🔥 지옥 주제 중 하나만 진실이다. 정황을 캐서 증거 ●● 두 개가 먼저 모인 쪽으로 보내라.\n⚖ 저울은 모인 증거 쪽으로 기울고, 망자가 거짓말하면 요동친다. [⚖ 진실만을 말하게 한다]는 게임 중 단 1번.');
     nextCase();
   }
 
@@ -3117,7 +3215,7 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, ally: null, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set(), scaleSide: Math.random() < 0.5 ? 'L' : 'R', scaleTarget: 0, scaleLog: [] });
+    Object.assign(S, { c, members, ally: null, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set(), scaleTarget: 0, ev: { heaven: 0, hell: 0 } });
     renderScaleLog();
     endTruth();
     S.caseNo++;
@@ -3133,7 +3231,7 @@
     renderHUD();
     await banner(`${c.species ? '이변! 동물 망자' : c.group ? '이변! 망자 ' + members.length + '인' : '망자 입장'}<small>#${String(S.caseNo).padStart(3, '0')} ${esc(c.title)}</small>`, c.species || c.group ? 'blue' : '', 1200);
     await say('crow', crowFull(c), { name: '까악~ 전령이 도착했소' });
-    showDeeds(c);
+    showTopics(c);
     if (S.pendingQ == null) await sleep(500);
     await say('sinner', c.intro, { name: members[0].name, by: 0 });
     chatAdd('s', c.intro, members[0].name);
@@ -3162,16 +3260,18 @@
     $('#bubble-sinner').classList.toggle('truth', truth);
     await say('sinner', r.reply, { name: truth ? `${who.name} — 진실만을 말한다` : who.name, by: r.by || 0 });
     chatAdd('s', r.reply, truth ? `${who.name} (진실만을 말한다)` : who.name);
-    tiltScale(truth ? true : r.lie === true ? false : r.lie === false ? true : null, q, truth);
+    weighAnswer(r);
     if (truth) { endTruth(); setTimeout(() => $('#bubble-sinner').classList.remove('truth'), 2500); }
     S.nearFact = r.near || null;
+    let proved = null;
     for (const id of r.factIds || []) {
       S.lastFact = id;
       if (S.revealed.has(id)) continue;
       S.revealed.add(id);
       const f = S.c.facts.find((x) => x.id === id);
-      if (f) { addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`); }
+      if (f) { addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`); const pv = addEvidence(f); if (pv) proved = pv; }
     }
+    if (proved) await provenBanner(proved);
     if (!r.factIds?.length && r.hint) chatAdd('sys', `사신의 감: "${r.hint}" 쪽을 파고들어 보자…`);
     // 정곡: 망자가 지옥 갈까 두려워하는 화제를 추궁하면 모래시계 1개 회복 (화제마다 1번, 사건당 최대 2번)
     const nq = norm(q);
@@ -3229,7 +3329,7 @@
       const pw = S.members[pl.by || 0] || S.members[0];
       say('sinner', pl.line, { name: pw.name, plea: true, by: pl.by || 0 });
       chatAdd('s', pl.line, `${pw.name} — 최후의 변론 [${pl.style}]`);
-      for (const f of pl.facts || []) if (!S.revealed.has(f.id)) { S.revealed.add(f.id); addTag(f); chatAdd('fact', `◆ 변론 속 정황: ${f.note}`); }
+      for (const f of pl.facts || []) if (!S.revealed.has(f.id)) { S.revealed.add(f.id); addTag(f); chatAdd('fact', `◆ 변론 속 정황: ${f.note}`); addEvidence(f); }
       const choice = await askPleaChoice(v, pl.style);
       S.pleaFlipped = choice !== v;
       chatAdd('r', S.pleaFlipped ? `…번복한다. ${V[choice]}!` : `고수한다. ${V[choice]}!`, '사신');
