@@ -17,12 +17,12 @@ window.REAPER_SKINS = {
     badge: { icon: '👑', text: '1위', color: '#1a0e00', bg: '#ffd35a' },
   },
   rank2: {
-    label: '2위 · 은빛 수문장', robe: '#1d2433', hi: '#3a4a66', sh: '#0e1320', skull: '#eef3ff', eye: '#8fe3ff',
+    label: '2위 · 은빛 문지기', robe: '#1d2433', hi: '#3a4a66', sh: '#0e1320', skull: '#eef3ff', eye: '#8fe3ff',
     trim: '#d8e0ee', crown: 'halo', aura: '#bcd3ff',
     badge: { icon: '🥈', text: '2위', color: '#10141c', bg: '#d8e0ee' },
   },
   rank3: {
-    label: '3위 · 청동 집행관', robe: '#2b1a12', hi: '#5a3a24', sh: '#160c07', skull: '#f0dcc4', eye: '#ff9a4a',
+    label: '3위 · 청동 심판관', robe: '#2b1a12', hi: '#5a3a24', sh: '#160c07', skull: '#f0dcc4', eye: '#ff9a4a',
     trim: '#cd8a4a', crown: 'horns', aura: '#e0965a',
     badge: { icon: '🥉', text: '3위', color: '#1a0c00', bg: '#cd8a4a' },
   },
