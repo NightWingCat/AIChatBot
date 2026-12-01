@@ -162,6 +162,33 @@ if (!process.argv[2]) {
     for (const f of c.facts) if ((f.kw || []).every((k) => (m.ban || []).some((b) => k.includes(b) || b.includes(k)))) err(`${f.id}의 키워드가 모두 금지어에 걸림 — 물어볼 길이 없음`);
   }
   console.log(`심판 주제 ${Object.keys(MAINS).length}개`);
+  // 염라대왕 검사: 게임의 isDirect·askable 그대로 가져와, 정황마다 자연스럽게 물을 길이 있는지 + 사신의 감 힌트가 막히지 않는지
+  {
+    const grab = (x, y) => { const i = html.indexOf(x), j = html.indexOf(y, i); return html.slice(i, j).replace(/^  const /gm, '  var '); };
+    const ctx = {};
+    const run = new Function('ctx', grab('  const STEM_TAIL', '  const GAME = {') + grab('  const GLOBAL_BAN', '  // 망자의 대답')
+      + '; return { contextStems, isDirect, askable, setS: (v) => { S = v; } }; var S;');
+    const api = run(ctx);
+    const FORMS = (k) => [`${k} 얘기 좀 해 봐`, `${k}는 어떻게 된 거야?`, `${k} 왜 그랬어?`];
+    for (const c of cases) {
+      const mn = MAINS[c.id]; if (!mn) continue;
+      const names = (c.group ? c.members.map((m) => m.name) : [c.name]).flatMap((n) => String(n).split(/\s+/));
+      api.setS({ c: { ...c, main: { ...mn, ctx: [0, 1, 2].map((i) => (mn.base[i] === mn.alt[i] ? [] : api.contextStems(mn.t, i, names))) } } });
+      for (const ver of ['기본', '반전']) {
+        const facts = ver === '기본' ? c.facts : c.facts.map((f) => ({ ...f, ...(((ALT || {})[c.id] || {}).facts || {})[f.id] }));
+        for (const f of facts) {
+          if (!f.kw.some((k) => [...k].length >= 2 && FORMS(k).every((q) => !api.isDirect(q)))) errors.push(`[ask:${c.id}] ${ver} ${f.id}: 자연스럽게 물을 키워드가 없음 (모두 염라대왕에 걸림)`);
+        }
+      }
+    }
+    // 대표 사례: 빈칸을 대놓고 묻는 질문은 막혀야 한다
+    const mango = cases.find((c) => c.id === 'mango');
+    if (mango && MAINS.mango) {
+      const mn = MAINS.mango;
+      api.setS({ c: { ...mango, main: { ...mn, ctx: [0, 1, 2].map((i) => (mn.base[i] === mn.alt[i] ? [] : api.contextStems(mn.t, i, [mango.name]))) } } });
+      if (!api.isDirect('일요일마다 뭐때문에 경보기를 눌렀지')) errors.push('[ask:mango] "일요일마다 뭐때문에 경보기를 눌렀지"가 막히지 않음');
+    }
+  }
 }
 console.log(`${cases.length} cases — heaven ${cases.filter((c) => c.truth === 'heaven').length} / hell ${cases.filter((c) => c.truth === 'hell').length}`);
 if (errors.length) { console.log(errors.join('\n')); process.exit(1); }

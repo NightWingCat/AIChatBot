@@ -253,7 +253,8 @@
     .blank.slot.filled { color: #fff; background: rgba(143, 227, 255, .25); animation: none; }
     .blank.slot.drop { background: rgba(255, 211, 90, .45); }
     .blank.slot.ok { box-shadow: inset 0 -3px 0 #4ade80; }
-    .blank.just { animation: blankopen .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+    .blank.just, .seg.just { display: inline-block; animation: blankopen .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+    .seg.locked { color: #8a7f8f; letter-spacing: 1px; }
     @keyframes slotpulse { 50% { box-shadow: inset 0 -3px 0 #8fe3ff, 0 0 10px rgba(143, 227, 255, .6); } }
     /* 빈칸을 누르면 뜨는 카드 고르기 창 */
     .card-pop { position: absolute; z-index: 6; min-width: 180px; max-width: 46%; padding: 7px 8px 8px; background: rgba(10, 16, 30, .96); box-shadow: 0 0 0 2px #8fe3ff, 0 6px 20px rgba(0,0,0,.6); animation: tagpop .2s steps(3) both; }
@@ -518,11 +519,11 @@
     <div class="dlg px-box">
       <h2 style="color:var(--gold)">? 플레이 방법</h2>
       <ol class="help-list">
-        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 전하면, 무대 위쪽에 <b>⚖ 심판 주제</b> 한 문장이 뜹니다. 몇 칸은 비어 있고(<b style="color:#8fe3ff">？？？</b>), 그 빈칸이 이 망자의 진실입니다.</li>
+        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 전하면, 무대 위쪽에 <b>⚖ 심판 주제</b>가 뜹니다. 처음엔 첫 마디만 보이고 나머지는 🔒 잠겨 있습니다. <b>질문 하나마다 한 마디씩</b> 열리고, <b>대화로 그 마디의 내용이 밝혀지면 바로</b> 열립니다. 빈칸(<b style="color:#8fe3ff">？？？</b>)이 이 망자의 진실입니다.</li>
         <li><b>🃏 단어 카드</b> — 빈칸(<b style="color:#8fe3ff">？？？</b>)을 누르면 후보 카드가 뜹니다. 칸마다 <b>진짜 하나, 그럴듯한 가짜 하나</b>가 섞여 있고, 어느 칸 것인지도 알려 주지 않습니다. 망자에게 물어 진실을 알아낸 뒤 골라 넣으세요. 다시 눌러 바꾸거나 비울 수 있습니다.</li>
         <li><b>🔍 진실 확인</b> — 빈칸을 모두 채우면 <b>딱 한 번</b>, 몇 칸이 맞았는지만 알려 줍니다(어느 칸인지는 비공개, 추가 기회 없음). 진실이 완성되면 그에 맞게 천국·지옥을 선고하세요.</li>
         <li><b>망자는 무조건 진실만</b> 말합니다. 거짓말도 얼버무림도 없습니다. 다만 묻지 않은 건 먼저 말하지 않고, 상관없는 질문엔 "상관없다"고 솔직히 답합니다.</li>
-        <li><b style="color:#ff6a4a">👑 염라대왕의 금지</b> — 심판 주제를 <b>대놓고 묻거나 거꾸로 묻는 것</b>은 안 됩니다(천국·지옥·죄·일부러 같은 말, 빈칸의 답을 바로 찌르는 말). 어기면 경고가 뜨고, 세 번째부터는 경고마다 모래시계 1개를 잃습니다. 주변 정황을 캐물어 스스로 가려내세요.</li>
+        <li><b style="color:#ff6a4a">👑 염라대왕의 금지</b> — 심판 주제를 <b>대놓고 묻거나 거꾸로 묻는 것</b>은 안 됩니다: 천국·지옥·죄·일부러 같은 말, 빈칸의 답을 바로 찌르는 말, <b>한 빈칸 주변 말을 두 개 이상 엮은 질문</b>(예: "일요일마다 뭐 때문에 경보기를 눌렀지?"). 어기면 경고, 세 번째부터는 경고마다 모래시계 1개를 잃습니다. 한 낱말로 돌려 물어 닿은 대답 속 빈칸의 답은 <b>▒</b>로 가려집니다.</li>
         <li><b>🪶 까마귀</b> — 질문 2번마다 가짜 카드 하나를 <b>헛소문</b>으로 지워 줍니다. 단, 마지막 한 칸의 판단은 늘 사신의 몫입니다(어려운 사건일수록 도움이 적음).</li>
         <li><b>★ 난이도</b> — 처음 세 망자는 쉬움(★, 반전 없음), 다음 셋은 보통(★★), 일곱 번째부터는 어려움(★★★: 단체·외국인 망자, 반전이 잦고 빈칸 중 결정적인 칸이 하나뿐)입니다.</li>
         <li>질문은 <b>채팅으로 직접</b> 씁니다. 질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 태그</b>로 붙습니다.</li>
@@ -2910,7 +2911,7 @@
     const B = $('#topic-board');
     B.innerHTML = `<span class="who">📜 ${esc(who)} · 사인: ${esc(c.cause)}<span class="lv">${'★'.repeat(c.level || 2)}${'☆'.repeat(3 - (c.level || 2))}</span></span>`
       + (c.main
-        ? `<div class="claim main"><small>⚖ 심판 주제 — 빈칸을 눌러 단어 카드를 골라 진실을 완성하라</small><span id="main-text"></span><br><button type="button" class="px-btn check" id="check-btn">🔍 진실 확인 (한 번뿐)</button></div>`
+        ? `<div class="claim main"><small>⚖ 심판 주제 — 질문할 때마다, 또 대화로 밝혀지면 마디가 열린다 · 빈칸을 눌러 말을 골라 진실을 완성하라</small><span id="main-text"></span><br><button type="button" class="px-btn check" id="check-btn">🔍 진실 확인 (한 번뿐)</button></div>`
         : `<div class="claim ${c.cond.type}"><small>${c.cond.type === 'hell' ? '🔥 지옥으로 보낼 조건' : '☁ 천국으로 보낼 조건'} — 아니면 ${c.cond.type === 'hell' ? '☁ 천국' : '🔥 지옥'}</small>${esc(c.cond.text)}</div>`)
 ;
     $('#crow-say').hidden = true;
@@ -2944,21 +2945,57 @@
         ...(m.decoys[i] || []).map((t, k) => ({ id: `${i}d${k}`, text: t, blank: i, real: false, kind: 'decoy' })),
       ]);
     }
-    Object.assign(S, { opts, cards: Object.values(opts).flat(), slots: {}, struck: 0, checked: null });
+    Object.assign(S, { opts, cards: Object.values(opts).flat(), slots: {}, struck: 0, checked: null, openSegs: new Set([0]) });
     closePop(); renderMain(); updateCheckBtn();
   }
-  function renderMain(just = -1) {
+  // 심판 주제는 마디(쉼표·마침표) 단위로: 처음엔 첫 마디만, 질문(모래시계)을 하나 쓸 때마다 다음 마디가 열린다
+  const segsOf = (m) => m.t.split(/(?<=[,.])\s+/);
+  const segOfBlank = (m, i) => segsOf(m).findIndex((x) => x.includes(`{${i + 1}}`));
+  const isOpenBlank = (m, i) => S.openSegs?.has(segOfBlank(m, i));
+  function renderMain(just = -1, newSeg = -1) {
     const m = S.c?.main, el = $('#main-text');
     if (!m || !el) return;
     const dec = decisive(m);
-    el.innerHTML = esc(m.t).replace(/\{(\d)\}/g, (_, k) => {
+    const slot = (_, k) => {
       const i = +k - 1;
       if (!dec.includes(i)) return `<span class="blank fixed">${esc(m.fill[i])}</span>`;
       const card = S.cards.find((x) => x.id === S.slots[i]);
       return `<button type="button" class="blank slot${card ? ' filled' : ''}${i === just ? ' just' : ''}${S.checked?.all ? ' ok' : ''}" data-i="${i}">${card ? esc(card.text) : '？？？'}</button>`;
-    });
-    el.innerHTML = el.innerHTML.replace(/([,.])\s+/g, '$1<br>'); // 길면 마디(쉼표·마침표)마다 줄을 바꿈
+    };
+    el.innerHTML = segsOf(m).map((seg, si) => (S.openSegs?.has(si)
+      ? `<span class="seg${si === newSeg ? ' just' : ''}">${esc(seg).replace(/\{(\d)\}/g, slot)}</span>`
+      : `<span class="seg locked">🔒 ${'░'.repeat(Math.max(4, Math.min(12, Math.round([...seg.replace(/\{\d\}/g, '')].length / 2))))}</span>`)).join('<br>');
     el.querySelectorAll('.slot').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openPop(+b.dataset.i, b); }));
+  }
+  function openSeg(si, why) {
+    const m = S.c?.main, total = segsOf(m).length;
+    if (S.openSegs.has(si)) return false;
+    S.openSegs.add(si);
+    renderMain(-1, si);
+    chatAdd('fact', `📜 심판 주제의 마디가 열렸다 (${S.openSegs.size}/${total})${why ? ` — ${why}` : ''}`);
+    updateCheckBtn();
+    return true;
+  }
+  // 질문 하나 = 아직 잠긴 마디 중 맨 앞 하나
+  function unlockNext() {
+    const m = S.c?.main;
+    if (!m) return;
+    const si = segsOf(m).findIndex((_, k) => !S.openSegs.has(k));
+    if (si >= 0) openSeg(si);
+  }
+  // 대화로 밝혀진 정황이 잠긴 마디의 내용과 겹치면 → 모래시계와 상관없이 그 마디를 바로 연다
+  //  마디의 말(빈칸엔 이 망자의 진실을 넣어)에서 뽑은 말뿌리가 정황 문장에 들어 있으면 '밝혀진 것'으로 본다 (사람 이름씨는 빼고)
+  function unlockByFacts(facts) {
+    const m = S.c?.main;
+    if (!m || !facts.length) return;
+    const names = (S.c.group ? S.c.members.map((x) => x.name) : [S.c.name]).flatMap((n) => String(n).split(/\s+/));
+    const text = banNorm(facts.map((f) => `${f.note} ${f.tag} ${f.a}`).join(' '));
+    segsOf(m).forEach((seg, si) => {
+      if (S.openSegs.has(si)) return;
+      const filled = seg.replace(/\{(\d)\}/g, (_, k) => m.fill[+k - 1]);
+      const stems = contextStems(`{1} ${filled}`, 0, names).filter((w) => !STEM_WEAK.has(w));
+      if (stems.some((w) => text.includes(w))) openSeg(si, '대화로 밝혀졌다');
+    });
   }
   // 빈칸을 누르면: 그 아래에 카드 고르기 창
   function openPop(i, slotEl) {
@@ -3000,7 +3037,7 @@
     const m = S.c?.main;
     if (!m || S.qAsked % 2 !== 0) return;
     const left = (i) => S.opts[i].filter((x) => !x.struck).length;
-    const fakes = S.cards.filter((x) => !x.real && !x.struck && left(x.blank) > 2);
+    const fakes = S.cards.filter((x) => !x.real && !x.struck && left(x.blank) > 2 && isOpenBlank(m, x.blank)); // 아직 잠긴 마디의 보기는 건드리지 않음
     if (!fakes.length) return;
     const decoys = fakes.filter((x) => x.kind === 'decoy');
     const f = pick(decoys.length ? decoys : fakes);
@@ -3043,22 +3080,22 @@
    *  경고 2번까지는 봐주고, 3번째부터는 경고마다 모래시계 1개를 거둔다 (빈칸 열기엔 세지 않음) */
   const GLOBAL_BAN = ['천국', '지옥', '죄를', '죄가', '죄지', '무죄', '유죄', '벌받', '벌을받', '처벌', '착한', '착해', '착하', '나쁜', '나빠', '나쁘', '판결', '심판', '일부러', '고의', '선행', '악행', '좋은사람', '나쁜사람', 'heaven', 'hell'];
   const banNorm = (q) => String(q || '').toLowerCase().replace(/[\s.,!?~…·'"“”‘’()[\]{}:;\-_/\\]+/g, '');
-  // 빈칸을 겨냥한 물음말 (뭐·왜·무슨·어떻게·누구… 때문)
-  const ASK_WORDS = /(뭐|무엇|무슨|뭘|뭔|왜|어째서|어떻게|어떤|누구|누가|누굴|어디|언제|이유|때문|까닭|무얼)/;
   function isDirect(q) {
     const n = banNorm(q);
     if (!n) return false;
     const m = S.c?.main;
     if (GLOBAL_BAN.some((w) => n.includes(w)) || (m?.ban || []).some((w) => w && n.includes(w))) return true;
-    // 빈칸 주변 말을 두 개 이상 엮거나, 하나라도 물음말과 함께 쓰면 → 빈칸을 대놓고 묻는 것
-    //  예) "일요일마다 뭐 때문에 경보기를 눌렀지?" (일요일·경보기·눌렀 + 뭐·때문)
+    // 같은 빈칸 주변 말을 두 개 이상 엮어 물으면 → 빈칸을 대놓고 묻는 것 (사람 이름씨만으로는 안 셈)
+    //  예) "일요일마다 뭐 때문에 경보기를 눌렀지?" (일요일·경보기·눌렀) → 막힘 / "화환은 어디서 났어?" (화환 하나) → 통과
+    //  한 낱말로 돌려 물어 닿은 대답은, 빈칸의 답이 되는 말을 ▒로 가린다(veil)
     for (const stems of m?.ctx || []) {
       const hit = stems.filter((w) => n.includes(w));
-      const strong = hit.filter((w) => !STEM_WEAK.has(w)).length;
-      if (strong >= 1 && (hit.length >= 2 || ASK_WORDS.test(n))) return true;
+      if (hit.length >= 2 && hit.some((w) => !STEM_WEAK.has(w))) return true;
     }
     return false;
   }
+  // 이 키워드로 자연스럽게 물어도(“~ 얘기 좀 해 봐”, “~는 어떻게 된 거야?”, “~ 왜 그랬어?”) 막히지 않는가 — 사신의 감 힌트용
+  const askable = (k) => [`${k} 얘기 좀 해 봐`, `${k}는 어떻게 된 거야?`, `${k} 왜 그랬어?`].every((q) => !isDirect(q));
   // 망자의 대답·정황에서 빈칸의 답이 되는 말(두 버전 모두)은 염라대왕이 가린다 — 망자는 진실을 말했지만 핵심은 ▒▒
   function veil(text) {
     const ban = S.c?.main?.veil || S.c?.main?.ban || [];
@@ -3184,7 +3221,7 @@
       : c.lang === 'ja' ? pick(['それは今回のことと関係ない。(그건 이번 일과 관계없어.)', 'それは知らない。本当だ。(그건 몰라. 정말이야.)'])
       : c.lang === 'en' ? pick(["That's got nothing to do with it. (그건 이번 일이랑 상관없어.)", "I honestly don't know. (정말 모르겠어.)"])
       : pick(['그건 이번 일과는 상관없는 얘기예요.', '음… 그건 정말 모르겠어요. 거짓말 아니에요.', '그건 제가 겪은 일이 아니라서요.']);
-    const hint = nextFacts(5).map((f) => f.kw.find((k) => [...k].length >= 2 && !isDirect(k)) || f.kw.find((k) => !isDirect(k))).find(Boolean) || null; // 금지어가 아닌, 되도록 두 글자 이상 키워드
+    const hint = nextFacts(5).map((f) => f.kw.find((k) => [...k].length >= 2 && askable(k)) || f.kw.find((k) => askable(k))).find(Boolean) || null; // 그 말로 자연스럽게 물어도 염라대왕에 안 걸리는 키워드만
     return { reply: honest, factIds: [], mood: 'calm', hint, by: c.group ? Math.floor(Math.random() * c.members.length) : 0, lie: null };
   }
 
@@ -3512,6 +3549,8 @@
       chatAdd('fact', '⏳ 아픈 곳을 찔렀다! 망자가 움찔한다 — 모래시계 +1');
       await sleep(500);
     }
+    unlockByFacts(newFacts); // 대화로 밝혀진 정황과 겹치는 마디는 바로 열린다
+    unlockNext(); // 질문 하나마다 잠긴 마디 하나가 더 열린다
     await maybeStrikeFake(); // 질문 2번마다 까마귀가 가짜 카드 하나를 '헛소문'으로 지운다
     S.busy = false;
     if (S.qLeft <= 0) { renderHUD(); await banner('모래시계가 다 떨어졌다!<small>이제 판결을 내려라</small>', 'red', 1400); }
