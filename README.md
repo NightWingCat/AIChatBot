@@ -97,4 +97,4 @@ api/index.js            Vercel 함수 진입점
 - **사신 외형**: 랭킹 1위 왕관·2위 후광·3위 뿔 + 망토 장식과 기운. `REAPER_SKINS`에 항목만 추가하면 새 등급을 만들 수 있다.
 - **보안 규칙**: `firestore.rules` → `node scripts/deploy-rules.cjs` (서비스 계정 키는 `GOOGLE_APPLICATION_CREDENTIALS`, 저장소 밖 `.secret/`)
 - **배포**: `firebase deploy --only hosting` (서비스 계정으로)
-- **AI 서버**: `functions/` (Cloud Functions 2세대, Secret Manager의 OPENAI_API_KEY). Blaze 요금제 + 서비스 계정 IAM 권한이 있어야 배포 가능. 배포 전까지 Firebase 버전은 내장 심문 엔진으로 동작.
+- **AI 서버(배포됨)**: `functions/` Cloud Functions 2세대 `api`(asia-northeast3, Node 22), 사이트의 `/api/**`가 이 함수로 연결(firebase.json rewrites). OpenAI 키는 Secret Manager `OPENAI_API_KEY`(브라우저에 노출 안 됨), `/api/chat`은 구글 로그인 토큰 필수 + 사신별 분당·하루 제한. 게임 '자동' 모드: 준비된 정황에 닿는 질문은 내장, 그 밖의 질문은 AI 즉흥 답변. 함수 배포: `GOOGLE_APPLICATION_CREDENTIALS=<키> npx firebase-tools@14 deploy --only functions --project kg-jsy-deploy --non-interactive --force`

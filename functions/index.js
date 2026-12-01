@@ -6,11 +6,11 @@
 import { onRequest } from 'firebase-functions/v2/https';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { defineSecret, defineString } from 'firebase-functions/params';
+import { defineSecret } from 'firebase-functions/params';
 import OpenAI from 'openai';
 
 const OPENAI_API_KEY = defineSecret('OPENAI_API_KEY');
-const OPENAI_MODEL = defineString('OPENAI_MODEL', { default: 'gpt-4o-mini' });
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini'; // 모델은 고정(비밀 아님)
 initializeApp();
 const PER_MIN = 12; // 사신(또는 IP)별 분당 요청 수 — 인스턴스 단위의 간이 제한
 const PER_DAY = 300; // 사신별 하루 요청 수
@@ -36,7 +36,7 @@ export const api = onRequest(
   { region: 'asia-northeast3', secrets: [OPENAI_API_KEY], timeoutSeconds: 30, maxInstances: 5, memory: '256MiB' },
   async (req, res) => {
     const key = OPENAI_API_KEY.value();
-    const model = OPENAI_MODEL.value();
+    const model = OPENAI_MODEL;
     const path = req.path.replace(/\/+$/, '');
 
     if (req.method === 'GET' && path.endsWith('/api/config')) return res.json({ ai: Boolean(key), model: key ? model : null });
