@@ -1,10 +1,11 @@
 // 지옥문의 사신 — Firebase 연동 진입점
 // 게임 본문(클래식 스크립트)은 window.HGDB 만 사용한다. 없거나 실패하면 로컬로만 동작.
-//   인증: hg-firebase.js · 진척도/기록: hg-progress.js · 랭킹: hg-ranking.js · 길잡이: hg-guides.js
+//   인증: hg-firebase.js · 사신 이름: hg-profile.js · 진척도/기록: hg-progress.js · 랭킹: hg-ranking.js · 길잡이: hg-guides.js
 import * as FB from './hg-firebase.js';
 import * as Progress from './hg-progress.js';
 import * as Ranking from './hg-ranking.js';
 import * as Guides from './hg-guides.js';
+import * as Profile from './hg-profile.js';
 
 async function safe(fn, fallback = null) {
   try { return await fn(); } catch (e) { console.warn('[HGDB]', e.code || e.message); return fallback; }
@@ -17,6 +18,12 @@ window.HGDB = {
   googleLogin: FB.googleLogin, // 실패하면 예외 (게임 쪽에서 안내)
   logout: FB.logout,
   checkAdmin: () => safe(FB.checkAdmin, false),
+
+  loadProfile: () => safe(Profile.loadProfile),
+  reaperName: Profile.reaperName,
+  checkName: Profile.checkName,
+  claimName: (n) => safe(() => Profile.claimName(n), { ok: false, reason: '저장하지 못했어요. 잠시 뒤 다시 시도하세요.' }),
+  NAME_MAX: Profile.NAME_MAX,
 
   loadConfig: () => safe(Progress.loadConfig),
   loadProgress: () => safe(Progress.loadProgress),

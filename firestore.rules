@@ -1,11 +1,12 @@
 rules_version = '2';
 // 지옥문의 사신 — Firestore 보안 규칙
 //  · 관리자: 구글 로그인 + 인증된 이메일이 letell1993@gmail.com 인 계정
-//  · 플레이어: 익명 로그인으로 바로 플레이. 랭킹 등록·길잡이 남기기는 구글 로그인(이메일 있는 계정)만
+//  · 플레이어: 구글 로그인을 해야 플레이(처음 로그인 땐 사신 이름을 정함). 랭킹·설정 읽기는 누구나
 //  · users / runs  : 내 진척도와 내 판 기록만 읽고 쓴다 (관리자는 전체)
 //  · rankings      : 누구나 읽음. 본인만, 기존 최고 점수보다 높을 때만 갱신. 삭제는 관리자
 //  · guides        : 숨기지 않은 글은 누구나 읽음. 본인만 작성(사건마다 1개, 40자). 숨김·삭제는 관리자
 //  · config        : 누구나 읽음, 관리자만 수정
+//  · reaperNames   : 사신 이름 장부(중복 방지). 처음 한 번, users 문서의 이름과 함께 저장될 때만 생성
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -19,9 +20,38 @@ service cloud.firestore {
     function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
     function shortStr(v, max) { return v is string && v.size() <= max; }
 
+    // 사신 이름: 2~12자, reaperNames/{reaperKey} 가 같은 일괄 쓰기로 내 uid 로 만들어져야 한다
+    function namePath(key) { return /databases/$(database)/documents/reaperNames/$(key); }
+    function validName(d) {
+      return d.reaperName is string && d.reaperName.size() >= 2 && d.reaperName.size() <= 12
+        && d.reaperKey is string && d.reaperKey.size() >= 2 && d.reaperKey.size() <= 12
+        && getAfter(namePath(d.reaperKey)).data.uid == request.auth.uid;
+    }
+    function nameUnchanged() {
+      return request.resource.data.get('reaperName', null) == resource.data.get('reaperName', null)
+        && request.resource.data.get('reaperKey', null) == resource.data.get('reaperKey', null);
+    }
     match /users/{uid} {
       allow read: if isAdmin() || isOwner(uid);
-      allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      allow create: if isOwner(uid) && request.resource.data.uid == uid
+                    && (!('reaperName' in request.resource.data) || validName(request.resource.data));
+      allow update: if isOwner(uid) && request.resource.data.uid == uid
+                    && (nameUnchanged()                                                    // 이름은 그대로
+                        || (!('reaperName' in resource.data) && validName(request.resource.data))); // 처음 한 번만 정함
+      allow delete: if isAdmin();
+    }
+
+    match /reaperNames/{key} {
+      allow read: if true; // 이름 중복 확인
+      allow create: if signedIn() && hasGoogle()
+                    && request.resource.data.keys().hasOnly(['uid', 'name', 'createdAt'])
+                    && request.resource.data.uid == request.auth.uid
+                    && shortStr(request.resource.data.name, 12) && request.resource.data.name.size() >= 2
+                    && request.resource.data.createdAt == request.time
+                    && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.reaperKey == key
+                    && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+                        || !('reaperName' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data));
+      allow update: if false;
       allow delete: if isAdmin();
     }
 

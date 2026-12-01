@@ -7,6 +7,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { db, user } from './hg-firebase.js';
 import { maskName } from './hg-ranking.js';
+import { reaperName } from './hg-profile.js';
 
 export const GUIDE_MAX = 40;
 
@@ -23,7 +24,7 @@ export async function postGuide({ stage, stageTitle, round, text, rankTier }) {
   const old = await getDoc(doc(db, 'guides', id)).catch(() => null); // 숨김 처리된 내 글은 읽을 수 없어 실패할 수 있음
   if (old?.exists?.() && old.data().hidden) return { saved: false, reason: 'hidden' };
   await setDoc(doc(db, 'guides', id), {
-    uid: u.uid, name: maskName(u.name), stage: String(stage).slice(0, 40), stageTitle: String(stageTitle || '').slice(0, 40),
+    uid: u.uid, name: reaperName() || maskName(u.name), stage: String(stage).slice(0, 40), stageTitle: String(stageTitle || '').slice(0, 40),
     round: Math.max(1, Math.min(999, Math.floor(Number(round) || 1))), text: t, hidden: false,
     tier: ['rank1', 'rank2', 'rank3'].includes(rankTier) ? rankTier : 'normal',
     createdAt: serverTimestamp(),

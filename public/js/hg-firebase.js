@@ -1,10 +1,10 @@
 // Firebase 초기화 + 인증
-//  · 처음엔 익명 로그인(바로 플레이), 랭킹 등록·길잡이 남기기 때 구글 로그인으로 "승격"
-//  · 익명 계정을 구글 계정에 연결(linkWithPopup)하므로 그동안의 진척도가 그대로 이어진다
+//  · 게임은 구글 로그인을 해야 시작할 수 있다 (익명 로그인 없음)
+//  · 로그인 전에도 랭킹·게임 설정 읽기는 가능 (공개 데이터)
 //  · 관리자 여부는 브라우저에 이메일을 두지 않고, 관리자만 읽을 수 있는 조회가 통과하는지로 판별한다
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
-  getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider,
+  getAuth, onAuthStateChanged, GoogleAuthProvider,
   linkWithPopup, signInWithPopup, signInWithCredential, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, collection, query, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -25,7 +25,7 @@ export const onUser = (fn) => { listeners.add(fn); if (current !== undefined) fn
 export const ready = new Promise((resolve) => {
   let first = true;
   onAuthStateChanged(auth, (u) => {
-    if (!u) { signInAnonymously(auth).catch((e) => { console.warn('[HG] 익명 로그인 실패', e.code); if (first) { first = false; resolve(null); } }); return; }
+    if (u && u.isAnonymous) { signOut(auth); return; } // 예전 익명 세션은 정리
     current = describe(u);
     listeners.forEach((fn) => fn(current));
     if (first) { first = false; resolve(current); }
@@ -61,7 +61,7 @@ export async function googleLogin() {
   return current;
 }
 
-export async function logout() { await signOut(auth); } // 로그아웃하면 새 익명 계정으로 다시 시작
+export async function logout() { await signOut(auth); }
 
 // 관리자 판별: 숨김 포함 길잡이 목록은 관리자만 읽을 수 있다 (보안 규칙이 이메일을 검증)
 export async function checkAdmin() {

@@ -11,13 +11,15 @@ export async function loadConfig() {
 }
 
 export async function loadProgress() {
-  if (!(await ready)) return null;
+  await ready;
+  if (!user()) return null;
   const s = await getDoc(doc(db, 'users', user().uid));
   return s.exists() ? s.data() : null;
 }
 
 export async function startRun() {
-  if (!(await ready)) return;
+  await ready;
+  if (!user()) return;
   const uid = user().uid;
   run = { id: newId(), startedAt: new Date(), cases: [] };
   const me = await getDoc(doc(db, 'users', uid));
@@ -29,7 +31,8 @@ export async function startRun() {
 
 // 판결 한 건: 판 문서를 갱신하고 진척도를 올린다
 export async function recordVerdict(e) {
-  if (!(await ready)) return;
+  await ready;
+  if (!user()) return;
   const uid = user().uid;
   if (!run) run = { id: newId(), startedAt: new Date(), cases: [] };
   run.cases.push({

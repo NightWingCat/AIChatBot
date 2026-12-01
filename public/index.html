@@ -329,8 +329,8 @@
               <button type="button" id="start-btn" class="px-btn gold big">▶ 심판 시작</button>
               <button type="button" id="howto-btn" class="px-btn">? 플레이 방법</button>
               <button type="button" id="title-rank-btn" class="px-btn">🏆 사신 랭킹</button>
-              <button type="button" id="title-login-btn" class="px-btn">G 구글 로그인</button>
             </div>
+            <p class="my-record" id="login-note">🔒 구글 로그인 후 심판을 시작할 수 있습니다</p>
             <p class="my-record" id="my-record" hidden></p>
             <p class="blink">PRESS START</p>
           </div>
@@ -395,6 +395,17 @@
     </div>
   </dialog>
 
+  <!-- 처음 로그인: 사신 이름 정하기 -->
+  <dialog id="name-dlg">
+    <form class="dlg px-box" id="name-form" method="dialog">
+      <h2 style="color:var(--gold)">☠ 새 사신이여, 이름을 정하라</h2>
+      <p class="sub">지옥문에 처음 온 사신이로군. 랭킹과 길잡이에 이 이름이 새겨진다. 한 번 정하면 바꿀 수 없다.</p>
+      <input id="name-input" maxlength="12" autocomplete="off" placeholder="사신 이름 (2~12자, 한글·영문·숫자)" style="width:100%;font:inherit;font-size:18px;padding:8px 10px;background:#0d0610;color:var(--ink);border:2px solid var(--line)" />
+      <p class="sub" id="name-msg" style="margin:6px 0 0;min-height:1.4em"></p>
+      <div class="row"><button type="submit" class="px-btn gold" id="name-save">이 이름으로 정하기</button></div>
+    </form>
+  </dialog>
+
   <!-- 사신 랭킹 -->
   <dialog id="rank-dlg">
     <div class="dlg px-box">
@@ -454,7 +465,8 @@
         <li><b>까마귀 전령</b>이 망자의 사인을 전하면, 오른쪽 위 <b>📜 장부</b>에 <b><span style="color:#a8ffd0">선행</span> 하나, <span style="color:#ffab9c">악행</span> 하나</b>가 적힙니다. 이 행실은 <b>모두 사실</b>입니다 — 망자에게 그 일을 물었을 때 부정하면, 저울이 기운 쪽이 <b>거짓 접시</b>입니다.</li>
         <li>질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 대답이 끝나면 지금 상황에 맞는 질문 3개가 바로 떠오릅니다(직접 써도 됩니다).</li>
         <li>드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 픽셀 태그</b>로 붙습니다. 모아서 <b style="color:var(--heaven)">천국</b> 또는 <b style="color:var(--hell)">지옥</b>을 선고하세요.</li>
-        <li><b>🏆 사신 랭킹</b> — 로그인 없이도 플레이할 수 있고, 구글로 로그인하면 연속으로 맞힌 망자 수가 랭킹에 오릅니다(최고 기록만 갱신). 1~3위 사신은 왕관·후광·뿔과 기운으로 외형이 바뀝니다.</li>
+        <li><b>🔒 구글 로그인</b> — 심판을 시작하려면 구글 로그인이 필요합니다. 진척도·판 기록이 계정에 저장됩니다.</li>
+        <li><b>🏆 사신 랭킹</b> — 게임 오버 때 연속으로 맞힌 망자 수가 랭킹에 오릅니다(최고 기록만 갱신). 1~3위 사신은 왕관·후광·뿔과 기운으로 외형이 바뀝니다.</li>
         <li><b>🕯 동료 사신의 길잡이</b> — 게임 오버된 망자에 동료에게 한마디(40자)를 남길 수 있습니다. 다른 사신이 그 망자를 만나면 왼쪽에 반투명한 동료 사신이 나타나 말을 겁니다. 믿을지는 당신의 몫.</li>
         <li><b>🔀 반전 시나리오</b> — 같은 망자를 다시 만나도 속사정이 다를 수 있습니다(절반 확률). 지난번 정답을 믿지 말고 다시 심문하세요.</li>
         <li><b>심판 기준</b> — 천국행도 작은 흠(장난·실수·규정 위반)은 있고, 지옥행도 작은 선행은 있습니다. 가를 것은 <b style="color:var(--hell)">일부러 남을 해치고 뉘우치지 않았는가</b>, <b style="color:var(--heaven)">남을 위해 무언가를 감수했는가</b>입니다.</li>
@@ -3312,9 +3324,11 @@
   }
   function renderAuth() {
     const u = ONLINE.user, b = $('#login-btn');
-    b.textContent = u?.google ? `👤 ${u.name || '사신'}` : 'G 구글 로그인';
+    b.textContent = u?.google ? `👤 ${DBX()?.reaperName() || '이름 없는 사신'}` : 'G 구글 로그인';
     b.classList.toggle('gold', !u?.google);
-    $('#title-login-btn').hidden = !!u?.google;
+    $('#start-btn').textContent = u?.google ? '▶ 심판 시작' : 'G 구글 로그인하고 시작';
+    $('#login-note').hidden = !!u?.google;
+    if (!u?.google) $('#my-record').hidden = true;
     b.title = u?.google ? '눌러서 로그아웃' : '구글 로그인 — 사신 랭킹 등록 · 길잡이 남기기';
     $('#admin-link').hidden = !ONLINE.admin;
     $('#rank-login').hidden = !!u?.google;
@@ -3329,15 +3343,66 @@
     const DB = DBX(); if (!DB) { toast('온라인 기능을 불러오지 못했어요'); return null; }
     try {
       const u = await DB.googleLogin();
-      if (u?.google) { ONLINE.user = u; toast(`${u.name || '사신'}님, 지옥문에 온 것을 환영하오`); }
+      if (u?.google) ONLINE.user = u;
       return u;
     } catch (e) { toast(`로그인 실패: ${e.code || e.message}`); return null; }
   }
   async function onAuthChanged(u) {
     ONLINE.user = u;
+    if (u?.google) await DBX().loadProfile();
     ONLINE.admin = u?.google ? await DBX().checkAdmin() : false;
     renderAuth();
+    if (u?.google) { showMyRecord(); if (!DBX().reaperName()) ensureName(); }
     await refreshRanking();
+  }
+  // 게임은 구글 로그인 + 사신 이름을 정해야 시작할 수 있다
+  async function requireLogin() {
+    if (!ONLINE.user?.google) {
+      const u = await doLogin();
+      if (!u?.google) { toast('구글 로그인 후 심판을 시작할 수 있습니다'); return false; }
+      await DBX().loadProfile();
+    }
+    return ensureName();
+  }
+
+  // 처음 로그인한 계정(DB에 사신 이름이 없음) → 이름 정하기 창. 정할 때까지 닫을 수 없다
+  let namePromise = null;
+  function ensureName() {
+    if (DBX()?.reaperName()) return Promise.resolve(true);
+    if (namePromise) return namePromise;
+    const dlg = $('#name-dlg');
+    namePromise = new Promise((resolve) => {
+      $('#name-msg').textContent = ''; $('#name-input').value = '';
+      dlg.onsubmit = async (e) => {
+        e.preventDefault();
+        const v = $('#name-input').value;
+        const bad = DBX().checkName(v);
+        if (bad) { $('#name-msg').textContent = `⚠ ${bad}`; return; }
+        $('#name-save').disabled = true; $('#name-msg').textContent = '장부에 이름을 새기는 중…';
+        const r = await DBX().claimName(v);
+        $('#name-save').disabled = false;
+        if (!r.ok) { $('#name-msg').textContent = `⚠ ${r.reason}`; return; }
+        dlg.close(); namePromise = null;
+        toast(`사신 「${r.name}」, 지옥문에 온 것을 환영하오`);
+        renderAuth(); resolve(true);
+      };
+      if (!dlg.open) dlg.showModal();
+      $('#name-input').focus();
+    });
+    return namePromise;
+  }
+  $('#name-dlg').addEventListener('cancel', (e) => e.preventDefault()); // Esc로 닫히지 않게
+  $('#name-input').addEventListener('input', () => { const bad = DBX()?.checkName($('#name-input').value); $('#name-msg').textContent = $('#name-input').value && bad ? `⚠ ${bad}` : ''; });
+  async function showMyRecord() {
+    const p = await DBX()?.loadProgress();
+    if (!p) return;
+    S.best = Math.max(S.best, p.best || 0); store.set('hg.best', S.best);
+    if (Array.isArray(p.seen)) store.set('hg.seen', [...new Set([...store.get('hg.seen', []), ...p.seen])]);
+    const acc = p.judged ? Math.round((p.correct / p.judged) * 100) : 0;
+    const el = $('#my-record');
+    el.textContent = `📜 ${p.reaperName ? `사신 「${p.reaperName}」의` : '내'} 기록 — ${p.runs || 0}판 · 판결 ${p.judged || 0}건 · 정답률 ${acc}% · 최고 연속 ${p.best || 0}`;
+    el.hidden = false;
+    renderHUD();
   }
 
   function openRanking() { renderRanking(); $('#rank-dlg').showModal(); refreshRanking().then(renderRanking); }
@@ -3409,9 +3474,8 @@
   $('#rank-btn').addEventListener('click', openRanking);
   $('#title-rank-btn').addEventListener('click', openRanking);
   $('#rank-login').addEventListener('click', async () => { await doLogin(); await refreshRanking(); renderRanking(); });
-  $('#title-login-btn').addEventListener('click', () => doLogin());
   $('#login-btn').addEventListener('click', async () => {
-    if (ONLINE.user?.google) { if (confirm('로그아웃할까요? 다음 판부터 익명으로 플레이합니다.')) await DBX()?.logout(); }
+    if (ONLINE.user?.google) { if (confirm('로그아웃할까요? 진행 중인 판은 끝나고 시작 화면으로 돌아갑니다.')) { await DBX()?.logout(); location.reload(); } }
     else await doLogin();
   });
   $('#r-login').addEventListener('click', async () => { const u = await doLogin(); if (u?.google) { $('#g-msg').textContent = ''; afterGameOver(); } });
@@ -3419,12 +3483,12 @@
   /* ════════════════════════════════════════════════════════════════
    *  8. 이벤트 · 설정 · 시작
    * ════════════════════════════════════════════════════════════════ */
-  $('#start-btn').addEventListener('click', () => { audio(); startRun(); });
+  $('#start-btn').addEventListener('click', async () => { audio(); if (await requireLogin()) startRun(); });
   $('#howto-btn').addEventListener('click', () => $('#howto-dlg').showModal());
   $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('#ask-input').value); });
   $('#ask-input').addEventListener('input', armIdle); // 입력 중이면 떠오른 질문을 숨기고, 비우면 다시 보여 줌
   setVerdictButtons();
-  $('#r-retry').addEventListener('click', () => { $('#result-dlg').close(); startRun(); });
+  $('#r-retry').addEventListener('click', async () => { if (!(await requireLogin())) return; $('#result-dlg').close(); startRun(); });
   $('#result-dlg').addEventListener('cancel', (e) => e.preventDefault());
   $('#sound-btn').addEventListener('click', () => { settings.sound = !settings.sound; store.set('hg.settings', { ...settings }); renderHUD(); if (settings.sound) SFX.glass(); });
 
@@ -3470,16 +3534,6 @@
         if (cfg.glass != null) settings.glass = +cfg.glass;
       }
       if (cfg.notice) chatAdd('sys', `📢 ${cfg.notice}`);
-    }
-    const p = await DB.loadProgress();
-    if (p) {
-      S.best = Math.max(S.best, p.best || 0); store.set('hg.best', S.best);
-      if (Array.isArray(p.seen)) store.set('hg.seen', [...new Set([...store.get('hg.seen', []), ...p.seen])]);
-      const acc = p.judged ? Math.round((p.correct / p.judged) * 100) : 0;
-      const el = $('#my-record');
-      el.textContent = `📜 내 기록 — ${p.runs || 0}판 · 판결 ${p.judged || 0}건 · 정답률 ${acc}% · 최고 연속 ${p.best || 0}`;
-      el.hidden = false;
-      renderHUD();
     }
   })();
   </script>

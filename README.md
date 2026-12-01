@@ -81,9 +81,10 @@ api/index.js            Vercel 함수 진입점
 ## Firebase (kg-jsy-deploy) — 호스팅 · 구글 로그인 · DB · 관리자
 
 - **게임**: https://kg-jsy-deploy.web.app · **관리자**: https://kg-jsy-deploy.web.app/admin.html (구글 로그인, 관리자 이메일은 `firestore.rules`에서만 검증)
-- **로그인 설계**: 접속하면 익명 로그인으로 바로 플레이. 게임 오버 때 랭킹 등록·길잡이 남기기를 하려면 구글 로그인 → 익명 계정을 구글에 연결(`linkWithPopup`)해 기록이 이어진다.
+- **로그인 설계**: 심판을 시작하려면 구글 로그인 필수(익명 로그인 없음). 처음 로그인한 계정은 Firestore에 이름이 없으면 **사신 이름**(2~12자, 중복 불가, 한 번 정하면 고정)을 정해야 시작할 수 있다. 랭킹·길잡이·HUD엔 구글 실명 대신 사신 이름이 쓰인다.
 - **모듈**: `public/js/hg-firebase.js`(초기화·인증·관리자 판별) · `hg-progress.js`(진척도·판 기록) · `hg-ranking.js`(사신 랭킹) · `hg-guides.js`(동료 사신 길잡이) · `hg-db.js`(게임에 `window.HGDB`로 노출) · `reaper-skins.js`(사신 외형 — 1~3위·동료 스킨)
 - **데이터**
+  - `users/{uid}` 진척도 + `reaperName`/`reaperKey` · `reaperNames/{key}` 사신 이름 장부(중복 방지, users와 한 번에 저장될 때만 생성)
   - `users/{uid}` 진척도 · `runs/{id}` 판별 심판 기록 · `config/game` 게임 설정(관리자)
   - `rankings/{uid}` { name(가운데 가림), best(연속으로 맞힌 망자 수), title, lastCase, updatedAt } — 기존 최고보다 높을 때만 갱신(규칙에서도 강제)
   - `guides/{사건id}_{uid}` { stage(사건 id), stageTitle, round, text(≤40자), hidden, tier, name, createdAt } — 사건마다 1인 1개, 관리자가 숨김/삭제
