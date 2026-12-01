@@ -1,13 +1,23 @@
 rules_version = '2';
 // 지옥문의 사신 — Firestore 보안 규칙
-//  · 플레이어(익명 로그인)는 자기 진척도(users/{uid})와 자기 판 기록(runs, uid 일치)만 읽고 쓴다
-//  · 관리자(커스텀 클레임 admin == true)는 전체를 읽고, 게임 설정(config)을 바꾸고, 기록을 지울 수 있다
-//  · 게임 설정(config)은 누구나 읽는다 (게임이 시작할 때 불러옴)
+//  · 관리자: 구글 로그인 + 인증된 이메일이 letell1993@gmail.com 인 계정
+//  · 플레이어: 익명 로그인으로 바로 플레이. 랭킹 등록·길잡이 남기기는 구글 로그인(이메일 있는 계정)만
+//  · users / runs  : 내 진척도와 내 판 기록만 읽고 쓴다 (관리자는 전체)
+//  · rankings      : 누구나 읽음. 본인만, 기존 최고 점수보다 높을 때만 갱신. 삭제는 관리자
+//  · guides        : 숨기지 않은 글은 누구나 읽음. 본인만 작성(사건마다 1개, 40자). 숨김·삭제는 관리자
+//  · config        : 누구나 읽음, 관리자만 수정
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'letell1993@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function hasGoogle() { return signedIn() && request.auth.token.email is string && request.auth.token.email_verified == true; }
+    function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
+    function shortStr(v, max) { return v is string && v.size() <= max; }
 
     match /users/{uid} {
       allow read: if isAdmin() || isOwner(uid);
@@ -22,6 +32,45 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.uid == request.auth.uid
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.cases.size() <= 200;
+      allow delete: if isAdmin();
+    }
+
+    // 사신 랭킹: 문서 id = uid
+    function validRanking(uid) {
+      let d = request.resource.data;
+      return onlyKeys(['uid', 'name', 'best', 'title', 'lastCase', 'updatedAt'])
+        && d.uid == uid
+        && d.best is int && d.best >= 1 && d.best <= 999
+        && shortStr(d.name, 30) && shortStr(d.title, 20) && shortStr(d.lastCase, 40)
+        && d.updatedAt == request.time;
+    }
+    match /rankings/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid) && hasGoogle() && validRanking(uid);
+      allow update: if isOwner(uid) && hasGoogle() && validRanking(uid)
+                    && request.resource.data.best > resource.data.best; // 기존 최고보다 높을 때만
+      allow delete: if isAdmin();
+    }
+
+    // 동료 사신 길잡이: 문서 id = {스테이지}_{uid}
+    function validGuide(guideId) {
+      let d = request.resource.data;
+      return onlyKeys(['uid', 'name', 'stage', 'stageTitle', 'round', 'text', 'hidden', 'tier', 'createdAt'])
+        && d.uid == request.auth.uid
+        && guideId == d.stage + '_' + request.auth.uid
+        && shortStr(d.stage, 40) && d.stage.size() > 0
+        && shortStr(d.stageTitle, 40) && shortStr(d.name, 30)
+        && d.text is string && d.text.size() >= 1 && d.text.size() <= 40
+        && d.round is int && d.round >= 1 && d.round <= 999
+        && d.hidden == false
+        && d.tier in ['normal', 'rank1', 'rank2', 'rank3']
+        && d.createdAt == request.time;
+    }
+    match /guides/{guideId} {
+      allow read: if isAdmin() || resource.data.hidden == false;
+      allow create: if hasGoogle() && validGuide(guideId);
+      allow update: if isAdmin()
+                    || (hasGoogle() && resource.data.uid == request.auth.uid && resource.data.hidden == false && validGuide(guideId));
       allow delete: if isAdmin();
     }
 

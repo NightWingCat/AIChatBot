@@ -179,6 +179,24 @@
     .case-meta b { color: var(--hell); font-weight: normal; }
     .brief { font-size: 12.5px; color: var(--ink); margin-top: 4px; }
     .my-record { font-size: 15px; color: #ffe27a; margin: 6px 0 0; }
+    /* 로그인 · 랭킹 · 사신 스킨 배지 */
+    .skin-badge { display: inline-block; padding: 0 6px; font-size: 13px; line-height: 1.6; white-space: nowrap; }
+    .hud-right .skin-badge { margin-right: 6px; }
+    .icon-btn.login { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-me { background: var(--panel-2, #2a1722); padding: 8px 10px; border-left: 3px solid var(--gold); margin-bottom: 10px; font-size: 16px; }
+    .rank-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 0; }
+    .rank-list li { display: grid; grid-template-columns: 44px 1fr auto auto; align-items: center; gap: 8px; padding: 5px 8px; background: #160b12; font-size: 16px; }
+    .rank-list li.me { outline: 2px solid var(--gold); }
+    .rank-list .no { color: var(--ink-dim); text-align: right; }
+    .rank-list .pts { color: var(--gold); }
+    .rank-list li.rank-empty { display: block; color: var(--ink-dim); background: none; }
+    .rank-result { margin: 8px 0; padding: 8px 10px; background: #160b12; border-left: 3px solid var(--gold); font-size: 16px; }
+    .guide-box { margin: 8px 0; padding: 8px 10px; background: #0f1422; border-left: 3px solid #8fe3ff; }
+    .guide-box .row { margin-top: 4px; flex-wrap: nowrap; }
+    .guide-box input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; background: #070b14; color: var(--ink); border: 2px solid #35507a; }
+    .guide-box .count { color: var(--ink-dim); font-size: 13px; white-space: nowrap; }
+    .bubble.ally { background: #e8f4ff; color: #0c1424; box-shadow: 0 -3px 0 0 #3a6ea8, 0 3px 0 0 #3a6ea8, -3px 0 0 0 #3a6ea8, 3px 0 0 0 #3a6ea8, 0 0 16px rgba(143,227,255,.7); }
+    .bubble.ally::after { box-shadow: 3px 0 0 #3a6ea8, -3px 0 0 #3a6ea8, 0 3px 0 #3a6ea8; }
     .ledger { flex: none; background: var(--panel-2); padding: 7px 10px; border-left: 3px solid var(--gold); font-size: 15px; line-height: 1.4; animation: deedsin .35s ease-out; }
     .ledger .lbl { display: block; font-size: 12.5px; color: var(--gold); }
     .ledger .good { display: block; color: #a8ffd0; }
@@ -278,7 +296,11 @@
         <div class="logo">☠ 지옥문의 사신</div>
         <div class="hourglass-row" aria-live="polite"><span class="label">모래시계</span><span id="hourglass"></span><span id="refill-pop" class="refill-pop" hidden></span></div>
         <div class="hud-right">
+          <span id="skin-badge"></span>
           <span id="streak" class="streak"></span>
+          <button type="button" id="rank-btn" class="px-btn icon-btn">🏆 랭킹</button>
+          <button type="button" id="login-btn" class="px-btn icon-btn login">G 로그인</button>
+          <a id="admin-link" href="admin.html" class="px-btn icon-btn" hidden>🛠 관리자</a>
           <button type="button" id="sound-btn" class="px-btn icon-btn" aria-label="소리 켜기/끄기">♪ ON</button>
           <button type="button" id="settings-btn" class="px-btn icon-btn">⚙ 설정</button>
         </div>
@@ -298,6 +320,7 @@
           </div>
           <div id="bubble-reaper" class="bubble reaper" hidden></div>
           <div id="bubble-sinner" class="bubble sinner" hidden></div>
+          <div id="bubble-ally" class="bubble ally" hidden></div>
           <div id="banner" class="banner" hidden></div>
           <div id="title-ui" class="title-ui">
             <h1>지옥문의 사신</h1>
@@ -305,6 +328,7 @@
             <div class="row">
               <button type="button" id="start-btn" class="px-btn gold big">▶ 심판 시작</button>
               <button type="button" id="howto-btn" class="px-btn">? 플레이 방법</button>
+              <button type="button" id="title-rank-btn" class="px-btn">🏆 사신 랭킹</button>
             </div>
             <p class="my-record" id="my-record" hidden></p>
             <p class="blink">PRESS START</p>
@@ -347,12 +371,37 @@
       </dl>
       <ul class="runlist" id="r-run"></ul>
       <div class="truth" id="r-truth"></div>
+      <div class="rank-result" id="r-rank" hidden></div>
+      <button type="button" class="px-btn gold" id="r-login" hidden>G 구글 로그인하고 랭킹 등록 · 길잡이 남기기</button>
+      <div class="guide-box" id="r-guide">
+        <p class="sub" style="margin:0">🕯 동료 사신에게 길잡이 남기기 — <span id="g-stage"></span></p>
+        <div class="row">
+          <input id="g-text" maxlength="40" autocomplete="off" placeholder="이 망자를 만날 동료 사신에게 한마디 (40자)" />
+          <span class="count" id="g-count">0/40</span>
+          <button type="button" class="px-btn" id="g-send">남기기</button>
+        </div>
+        <p class="sub" id="g-msg" style="margin:4px 0 0"></p>
+      </div>
       <p class="sub" style="margin:8px 0 0">📤 공유 카드 미리보기</p>
       <div class="share-card" id="r-share"></div>
       <div class="row">
         <button type="button" class="px-btn" id="r-copy">기록 복사</button>
         <button type="button" class="px-btn" id="r-native" hidden>공유하기</button>
         <button type="button" class="px-btn gold" id="r-retry">↺ 다시하기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 사신 랭킹 -->
+  <dialog id="rank-dlg">
+    <div class="dlg px-box">
+      <h2 style="color:var(--gold)">🏆 사신 랭킹</h2>
+      <p class="sub">한 판에서 연속으로 맞힌 망자 수 · 1~3위 사신은 외형이 바뀝니다</p>
+      <div class="rank-me" id="rank-me"></div>
+      <ol class="rank-list" id="rank-list"></ol>
+      <div class="row">
+        <button type="button" class="px-btn gold" id="rank-login" hidden>G 구글 로그인하고 랭킹 참여</button>
+        <button type="button" class="px-btn" onclick="this.closest('dialog').close()">닫기</button>
       </div>
     </div>
   </dialog>
@@ -402,6 +451,8 @@
         <li><b>까마귀 전령</b>이 망자의 사인을 전하면, 오른쪽 위 <b>📜 장부</b>에 <b><span style="color:#a8ffd0">선행</span> 하나, <span style="color:#ffab9c">악행</span> 하나</b>가 적힙니다. 이 행실은 <b>모두 사실</b>입니다 — 망자에게 그 일을 물었을 때 부정하면, 저울이 기운 쪽이 <b>거짓 접시</b>입니다.</li>
         <li>질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다. 대답이 끝나면 지금 상황에 맞는 질문 3개가 바로 떠오릅니다(직접 써도 됩니다).</li>
         <li>드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 픽셀 태그</b>로 붙습니다. 모아서 <b style="color:var(--heaven)">천국</b> 또는 <b style="color:var(--hell)">지옥</b>을 선고하세요.</li>
+        <li><b>🏆 사신 랭킹</b> — 로그인 없이도 플레이할 수 있고, 구글로 로그인하면 연속으로 맞힌 망자 수가 랭킹에 오릅니다(최고 기록만 갱신). 1~3위 사신은 왕관·후광·뿔과 기운으로 외형이 바뀝니다.</li>
+        <li><b>🕯 동료 사신의 길잡이</b> — 게임 오버된 망자에 동료에게 한마디(40자)를 남길 수 있습니다. 다른 사신이 그 망자를 만나면 왼쪽에 반투명한 동료 사신이 나타나 말을 겁니다. 믿을지는 당신의 몫.</li>
         <li><b>🔀 반전 시나리오</b> — 같은 망자를 다시 만나도 속사정이 다를 수 있습니다(절반 확률). 지난번 정답을 믿지 말고 다시 심문하세요.</li>
         <li><b>심판 기준</b> — 천국행도 작은 흠(장난·실수·규정 위반)은 있고, 지옥행도 작은 선행은 있습니다. 가를 것은 <b style="color:var(--hell)">일부러 남을 해치고 뉘우치지 않았는가</b>, <b style="color:var(--heaven)">남을 위해 무언가를 감수했는가</b>입니다.</li>
         <li><b style="color:#8fe3ff">⚖ 진실만을 말하게 한다</b> — 게임 중 단 1번. 결정적인 망자에게 아껴 쓰세요. 다음 질문 한 번은 무엇을 묻든 망자가 진실만 답하고, 저울의 어느 쪽이 진실인지도 알 수 있습니다.</li>
@@ -414,6 +465,7 @@
 
   <div id="toast" class="toast px-box" hidden></div>
 
+  <script src="js/reaper-skins.js"></script>
   <script type="module" src="js/hg-db.js"></script>
   <script>
   'use strict';
@@ -1906,9 +1958,10 @@
   let ctx = cv.getContext('2d'); // 스프라이트를 그릴 때 잠시 오프스크린으로 바뀜
   ctx.imageSmoothingEnabled = false;
   const W = 320, H = 180;
-  const REAPER_X = 64, SINNER_X = 240, FLOOR_Y = 166;
+  const REAPER_X = 64, SINNER_X = 240, FLOOR_Y = 166, ALLY_X = 24;
 
-  function R(x, y, w, h, c, a = 1) { if (a <= 0) return; ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; }
+  let alphaMul = 1; // 반투명으로 그릴 때(동료 사신) 잠깐 낮춘다
+  function R(x, y, w, h, c, a = 1) { if (a <= 0 || alphaMul <= 0) return; ctx.globalAlpha = a * alphaMul; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; }
   function drawAsset(img, box, frame = 0, frames = 1, alpha = 1, dy = 0) {
     const [bx, by, bw, bh] = box;
     const fw = img.width / frames, fh = img.height;
@@ -2030,10 +2083,18 @@
     const bob = st.punished ? Math.min(10, st.sink || 0) : Math.round(Math.sin(t * 2) * 2);
     const y = base + bob;
     const gray = st.punished;
+    const SKIN = (window.REAPER_SKINS || {})[st.skin || 'normal'] || { robe: '#2a1b3d', hi: '#433060', sh: '#170d24', skull: '#e8dccb', eye: '#ff3b3b' };
     const C = gray ? { base: '#3a3640', hi: '#4c4852', sh: '#24212a', skull: '#9a948a', eye: '#552222' }
-      : { base: '#2a1b3d', hi: '#433060', sh: '#170d24', skull: '#e8dccb', eye: '#ff3b3b' };
+      : { base: SKIN.robe, hi: SKIN.hi, sh: SKIN.sh, skull: SKIN.skull, eye: SKIN.eye };
+    const prevMul = alphaMul;
+    if (st.alpha != null) alphaMul = st.alpha;
     // 바닥 그림자
     R(x - 18, base + 2, 36, 3, '#000', 0.35);
+    // 랭커·동료 사신의 기운 (발밑에서 피어오름)
+    if (!gray && SKIN.aura) for (let i = 0; i < 12; i++) {
+      const ph = (t * 0.55 + i * 0.083) % 1;
+      R(x - 15 + ((i * 7) % 30), base - ph * 60, 1, 2, SKIN.aura, 0.55 * (1 - ph));
+    }
     // 망토 (위가 좁고 아래가 넓은 사다리꼴 + 찢어진 밑단)
     for (let i = 0; i < 44; i++) {
       const w = 16 + i * 0.5, yy = y - 44 + i;
@@ -2041,11 +2102,20 @@
       R(x - w / 2, yy, w, 1, C.base);
       R(x - w / 2, yy, 2, 1, C.hi);
       R(x + w / 2 - 3, yy, 3, 1, C.sh);
+      if (!gray && SKIN.trim && i % 2 === 0) { R(x - w / 2, yy, 1, 1, SKIN.trim); R(x + w / 2 - 1, yy, 1, 1, SKIN.trim); }
     }
+    if (!gray && SKIN.trim) { R(x - 14, y - 6, 28, 1, SKIN.trim, 0.9); R(x - 3, y - 40, 6, 1, SKIN.trim); } // 밑단·목장식
     for (let k = 0; k < 7; k++) R(x - 18 + k * 6, y - 1, 3, 2 + (k % 2) * 2, C.base); // 너덜한 끝
     // 후드
     for (let i = 0; i < 18; i++) { const w = 10 + Math.min(i, 9) * 1.2; R(x - w / 2, y - 62 + i, w, 1, i < 2 ? C.hi : C.base); }
     R(x + 6, y - 58, 3, 14, C.sh);
+    // 머리 장식: 왕관(1위) · 후광(2위) · 뿔(3위)
+    if (!gray && SKIN.crown && SKIN.trim) {
+      const c = SKIN.trim, glow = 0.55 + 0.45 * Math.sin(t * 3);
+      if (SKIN.crown === 'crown') { R(x - 5, y - 65, 10, 3, c); R(x - 5, y - 68, 2, 3, c); R(x - 1, y - 69, 2, 4, c); R(x + 3, y - 68, 2, 3, c); R(x - 1, y - 64, 2, 1, '#ff3b3b'); R(x - 6, y - 66, 12, 1, '#fff6c8', glow * 0.5); }
+      else if (SKIN.crown === 'halo') { R(x - 6, y - 70, 12, 1, c, glow); R(x - 7, y - 69, 1, 1, c, glow); R(x + 6, y - 69, 1, 1, c, glow); R(x - 6, y - 68, 12, 1, c, glow * 0.6); }
+      else if (SKIN.crown === 'horns') { R(x - 7, y - 63, 2, 3, c); R(x - 8, y - 66, 2, 3, c); R(x - 8, y - 67, 1, 1, '#fff0d8'); R(x + 5, y - 63, 2, 3, c); R(x + 6, y - 66, 2, 3, c); R(x + 7, y - 67, 1, 1, '#fff0d8'); }
+    }
     // 얼굴 구멍 + 해골
     R(x - 6, y - 56, 12, 12, '#08040c');
     R(x - 4, y - 54, 8, 8, C.skull);
@@ -2076,6 +2146,7 @@
       const g = 0.6 + 0.4 * Math.sin(t * 12);
       for (let i = 0; i < 9; i++) { R(x - 5 + i, y - 30 + i, 2, 2, '#ff3b1f', g); R(x + 3 - i, y - 30 + i, 2, 2, '#ff3b1f', g); }
     }
+    alphaMul = prevMul;
   }
 
   // ── 망자 · 까마귀 스프라이트 ──
@@ -2468,7 +2539,8 @@
       }
     } else {
       const pun = e && e.kind === 'punish';
-      drawReaper(REAPER_X, FLOOR_Y, t, pun ? { punished: p > 0.2, chains: p > 0.3, brand: p > 0.5, sink: p * 14 } : {});
+      if (S.ally) drawReaper(ALLY_X, FLOOR_Y, t + 1.7, { skin: S.ally.skin, alpha: 0.5 + 0.12 * Math.sin(t * 2) }); // 길잡이를 남긴 동료 사신(유령)
+      drawReaper(REAPER_X, FLOOR_Y, t, pun ? { punished: p > 0.2, chains: p > 0.3, brand: p > 0.5, sink: p * 14 } : { skin: S.skin });
       const members = S.members || [];
       const gx = members.length ? members.reduce((n, m) => n + m.x, 0) / members.length : SINNER_X;
       members.forEach((m, i) => {
@@ -2526,6 +2598,7 @@
   // 말풍선 기준점 = 말하는 캐릭터의 머리 꼭대기 (320×180 캔버스 좌표)
   function anchorFor(who) {
     if (who === 'reaper') return [REAPER_X, FLOOR_Y - 66];
+    if (who === 'ally') return [ALLY_X, FLOOR_Y - 66];
     const m = (S.members || [])[S.speaker] || { x: SINNER_X, sprite: '' };
     return [m.x, FLOOR_Y - (ANIMALS.has(m.sprite) ? 50 : 62)];
   }
@@ -2536,12 +2609,12 @@
     const [ax, ay] = anchorFor(who);
     const hx = (ax / W) * SW, hy = (ay / H) * SH;
     const w = el.offsetWidth, h = el.offsetHeight;
-    const left = Math.min(Math.max(hx - w * (who === 'reaper' ? 0.22 : 0.68), 6), SW * 0.79 - w); // 오른쪽 저울 자리는 비워 둔다
+    const left = Math.min(Math.max(hx - w * (who === 'reaper' || who === 'ally' ? 0.22 : 0.68), 6), SW * 0.79 - w); // 오른쪽 저울 자리는 비워 둔다
     el.style.left = `${left}px`;
     el.style.top = `${Math.max(4, hy - h - SH * 0.08)}px`; // 머리에서 넉넉히 띄워 단서·얼굴을 가리지 않게
     el.style.setProperty('--tailX', `${Math.min(Math.max(hx - left, 14), w - 14)}px`);
   }
-  const BUBBLES = { reaper: '#bubble-reaper', sinner: '#bubble-sinner', crow: '#crow-say' };
+  const BUBBLES = { reaper: '#bubble-reaper', sinner: '#bubble-sinner', crow: '#crow-say', ally: '#bubble-ally' };
   const typing = new Map();
   // 외국어 대사 "原文 (번역)" → 말풍선엔 원문 한 줄(넘치면 …)만 보이고 바로 한국어 번역이 이어진다
   function splitForeign(text) {
@@ -2577,6 +2650,7 @@
     if (who !== 'crow') {
       if (who === 'sinner' && by != null) S.speaker = by;
       $(who === 'reaper' ? '#bubble-sinner' : '#bubble-reaper').hidden = true; // 한 번에 한 명만 말한다
+      if (who !== 'ally') $('#bubble-ally').hidden = true;
       el.classList.toggle('plea', plea);
     } else {
       el.classList.remove('compact');
@@ -2617,7 +2691,7 @@
       el.onclick = finish;
     });
   }
-  function hideBubbles() { for (const id of ['#bubble-reaper', '#bubble-sinner']) { typing.get($(id))?.finish(); $(id).hidden = true; } }
+  function hideBubbles() { for (const id of ['#bubble-reaper', '#bubble-sinner', '#bubble-ally']) { typing.get($(id))?.finish(); $(id).hidden = true; } }
   async function banner(html, cls = '', ms = 1400) {
     const b = $('#banner'); b.className = `banner ${cls}`; b.innerHTML = html; b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
@@ -3028,7 +3102,7 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set(), scaleSide: Math.random() < 0.5 ? 'L' : 'R', scaleTarget: 0, scaleLog: [] });
+    Object.assign(S, { c, members, ally: null, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set(), scaleSide: Math.random() < 0.5 ? 'L' : 'R', scaleTarget: 0, scaleLog: [] });
     renderScaleLog();
     endTruth();
     S.caseNo++;
@@ -3050,6 +3124,7 @@
     chatAdd('s', c.intro, members[0].name);
     S.phase = 'ask'; S.busy = false; renderHUD();
     if (S.pendingQ != null) { const q = S.pendingQ; S.pendingQ = null; ask(q); }
+    else showAllyGuides(c); // 이 망자 앞에 동료 사신이 남긴 길잡이 (있으면)
   }
 
   async function ask(q) {
@@ -3210,9 +3285,130 @@
       catch { const r = document.createRange(); r.selectNodeContents($('#r-share')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('복사가 막혀 있어요 — 선택된 텍스트를 직접 복사하세요'); }
     };
     $('#r-native').onclick = () => navigator.share({ title: '지옥문의 사신 — 심판 기록', text }).catch(() => {});
+    setupGuideForm();
+    $('#r-rank').hidden = true; $('#r-login').hidden = true;
     renderHUD();
     $('#result-dlg').showModal();
+    afterGameOver(); // 사신 랭킹 기록 (구글 로그인 사신만)
   }
+
+  /* ════════════════════════════════════════════════════════════════
+   *  11. 온라인 — 구글 로그인 · 사신 랭킹 · 동료 사신 길잡이 (Firebase, js/hg-*.js)
+   *      로그인 없이도 플레이(익명). 랭킹 등록·길잡이 남기기 때 구글 로그인을 권한다.
+   * ════════════════════════════════════════════════════════════════ */
+  const ONLINE = { user: null, admin: false, top: [], me: null };
+  const DBX = () => window.HGDB || null;
+
+  // 내가 랭킹 1~3위면 사신 외형(스킨)을 바꾼다 — 스킨 정의는 js/reaper-skins.js
+  function applyMySkin() {
+    const u = ONLINE.user;
+    const i = u?.google ? ONLINE.top.slice(0, 3).findIndex((r) => r.uid === u.uid) : -1;
+    S.skin = i >= 0 ? skinForRank(i + 1) : 'normal';
+    $('#skin-badge').innerHTML = S.skin !== 'normal' ? skinBadgeHTML(S.skin) : '';
+    $('#tag-reaper').textContent = S.skin !== 'normal' ? `사신 · ${REAPER_SKINS[S.skin].badge.text}` : '사신';
+  }
+  function renderAuth() {
+    const u = ONLINE.user, b = $('#login-btn');
+    b.textContent = u?.google ? `👤 ${u.name || '사신'}` : 'G 로그인';
+    b.title = u?.google ? '눌러서 로그아웃' : '구글 로그인 — 사신 랭킹 등록 · 길잡이 남기기';
+    $('#admin-link').hidden = !ONLINE.admin;
+    $('#rank-login').hidden = !!u?.google;
+  }
+  async function refreshRanking() {
+    const DB = DBX(); if (!DB) return;
+    ONLINE.top = await DB.loadTop(10);
+    ONLINE.me = await DB.myRank();
+    applyMySkin();
+  }
+  async function doLogin() {
+    const DB = DBX(); if (!DB) { toast('온라인 기능을 불러오지 못했어요'); return null; }
+    try {
+      const u = await DB.googleLogin();
+      if (u?.google) { ONLINE.user = u; toast(`${u.name || '사신'}님, 지옥문에 온 것을 환영하오`); }
+      return u;
+    } catch (e) { toast(`로그인 실패: ${e.code || e.message}`); return null; }
+  }
+  async function onAuthChanged(u) {
+    ONLINE.user = u;
+    ONLINE.admin = u?.google ? await DBX().checkAdmin() : false;
+    renderAuth();
+    await refreshRanking();
+  }
+
+  function openRanking() { renderRanking(); $('#rank-dlg').showModal(); refreshRanking().then(renderRanking); }
+  function renderRanking() {
+    const u = ONLINE.user, me = ONLINE.me;
+    $('#rank-me').innerHTML = !DBX() ? '온라인 기능을 불러오지 못했어요.'
+      : !u?.google ? '구글로 로그인하면 내 최고 기록이 랭킹에 오릅니다. (로그인 없이도 플레이는 그대로)'
+      : me ? `내 순위 <b style="color:var(--gold)">${me.rank}위</b> · 최고 ${me.best}명 연속 ${me.rank <= 3 ? skinBadgeHTML(skinForRank(me.rank)) : ''}`
+      : '아직 내 랭킹 기록이 없습니다. 한 명 이상 맞히고 게임 오버되면 등록됩니다.';
+    $('#rank-list').innerHTML = ONLINE.top.length
+      ? ONLINE.top.map((r) => `<li class="${u && r.uid === u.uid ? 'me' : ''}"><span class="no">${r.rank}위</span><span>${esc(r.name)} ${r.rank <= 3 ? skinBadgeHTML(skinForRank(r.rank)) : ''}</span><span class="pts">${r.best}명</span><span class="sub" style="margin:0;font-size:13px">${esc(r.title || '')}</span></li>`).join('')
+      : '<li class="rank-empty">아직 아무도 오르지 않았습니다. 첫 번째 랭커 사신이 되어라!</li>';
+  }
+
+  // 게임 오버 → 점수(연속으로 맞힌 망자 수)를 랭킹에. 기존 최고보다 높을 때만 갱신
+  async function afterGameOver() {
+    const DB = DBX(), box = $('#r-rank'), score = S.streak, u = ONLINE.user;
+    $('#r-login').hidden = !DB || !!u?.google;
+    if (!DB) return;
+    box.hidden = false;
+    if (!u?.google) { box.textContent = score > 0 ? `이번 기록 ${score}명 — 구글로 로그인하면 사신 랭킹에 오릅니다.` : '한 명 이상 맞혀야 사신 랭킹에 오릅니다.'; return; }
+    box.textContent = '사신 랭킹에 기록하는 중…';
+    const r = await DB.submitScore(score, { title: rankTitle(score), lastCase: S.c.title });
+    await refreshRanking();
+    const me = ONLINE.me, badge = me && me.rank <= 3 ? skinBadgeHTML(skinForRank(me.rank)) : '';
+    box.innerHTML = r.saved ? `🏆 최고 기록 갱신! <b>${score}명</b>${r.previous ? ` (이전 ${r.previous}명)` : ''}${me ? ` · 현재 <b>${me.rank}위</b>` : ''} ${badge}`
+      : r.reason === 'not-higher' ? `이번 ${score}명 — 최고 기록 ${r.best}명은 그대로${me ? ` · 현재 ${me.rank}위` : ''} ${badge}`
+      : r.reason === 'zero' ? '한 명 이상 맞혀야 사신 랭킹에 오릅니다.'
+      : '랭킹 기록에 실패했어요. 잠시 뒤 다시 시도하세요.';
+  }
+
+  // 게임 오버 창의 길잡이 입력 (다크소울식 메시지)
+  function setupGuideForm() {
+    $('#r-guide').hidden = !DBX();
+    $('#g-stage').textContent = `「${S.c.title}」 (${S.caseNo}번째 망자)에서`;
+    $('#g-text').value = ''; $('#g-count').textContent = '0/40'; $('#g-send').disabled = false;
+    $('#g-msg').textContent = ONLINE.user?.google ? '' : '남기려면 구글 로그인이 필요해요 — [남기기]를 누르면 로그인 창이 열립니다.';
+  }
+  $('#g-text').addEventListener('input', () => { $('#g-count').textContent = `${[...$('#g-text').value].length}/40`; });
+  $('#g-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#g-send').click(); } });
+  $('#g-send').addEventListener('click', async () => {
+    const text = $('#g-text').value.replace(/\s+/g, ' ').trim();
+    if (!text) { $('#g-msg').textContent = '동료에게 남길 한마디를 적어 주세요.'; return; }
+    if (!ONLINE.user?.google) { const u = await doLogin(); if (!u?.google) return; afterGameOver(); }
+    $('#g-send').disabled = true; $('#g-msg').textContent = '남기는 중…';
+    const r = await DBX().postGuide({ stage: S.c.id, stageTitle: S.c.title, round: S.caseNo, text, rankTier: S.skin });
+    $('#g-msg').textContent = r.saved ? '🕯 길잡이를 남겼다. 이 망자를 만나는 동료 사신에게 전해진다.'
+      : r.reason === 'hidden' ? '이 망자에 남긴 길잡이는 관리자가 숨겨 고칠 수 없습니다.'
+      : '남기지 못했어요. 잠시 뒤 다시 시도하세요.';
+    if (!r.saved) $('#g-send').disabled = false;
+  });
+
+  // 이 망자 앞에 쌓인 길잡이 → 사신 왼쪽에 반투명한 동료 사신이 나타나 말을 건다 (무작위 최대 2개)
+  async function showAllyGuides(c) {
+    const DB = DBX(); if (!DB) return;
+    const { total, picked } = await DB.guidesFor(c.id, 2);
+    if (S.c !== c || !picked.length) return;
+    const first = picked[0];
+    const tier = (g) => (['rank1', 'rank2', 'rank3'].includes(g.tier) ? g.tier : null);
+    S.ally = { name: first.name, skin: tier(first) || 'ally' };
+    for (const g of picked) chatAdd('sys', `🕯 동료 사신 ${g.name}${tier(g) ? `(${REAPER_SKINS[g.tier].badge.text})` : ''}의 길잡이 — "${g.text}"`);
+    if (total > picked.length) chatAdd('sys', `🕯 이 망자 앞엔 길잡이 ${total}개가 쌓여 있다 — 그중 ${picked.length}개가 들려왔다`);
+    if (S.phase === 'ask' && !S.busy) {
+      say('ally', first.text, { name: `🕯 동료 사신 ${first.name}` });
+      setTimeout(() => { if (S.c === c) $('#bubble-ally').hidden = true; }, 9000);
+    }
+  }
+
+  $('#rank-btn').addEventListener('click', openRanking);
+  $('#title-rank-btn').addEventListener('click', openRanking);
+  $('#rank-login').addEventListener('click', async () => { await doLogin(); await refreshRanking(); renderRanking(); });
+  $('#login-btn').addEventListener('click', async () => {
+    if (ONLINE.user?.google) { if (confirm('로그아웃할까요? 다음 판부터 익명으로 플레이합니다.')) await DBX()?.logout(); }
+    else await doLogin();
+  });
+  $('#r-login').addEventListener('click', async () => { const u = await doLogin(); if (u?.google) { $('#g-msg').textContent = ''; afterGameOver(); } });
 
   /* ════════════════════════════════════════════════════════════════
    *  8. 이벤트 · 설정 · 시작
@@ -3259,6 +3455,7 @@
       setTimeout(() => resolve(window.HGDB || null), 8000);
     });
     if (!DB) return;
+    DB.onUser((u) => { onAuthChanged(u); }); // 로그인 상태가 바뀌면 HUD·관리자 링크·랭킹·스킨 갱신
     const cfg = await DB.loadConfig();
     if (cfg) {
       if (typeof cfg.twistRate === 'number') GAME.twistRate = Math.min(1, Math.max(0, cfg.twistRate));

@@ -78,11 +78,16 @@ api/index.js            Vercel 함수 진입점
 
 폰트: [배민 주아체 (Jua)](https://fonts.google.com/specimen/Jua) — 우아한형제들, SIL OFL 1.1
 
-## Firebase (kg-jsy-deploy) — 호스팅 · DB · 관리자
+## Firebase (kg-jsy-deploy) — 호스팅 · 구글 로그인 · DB · 관리자
 
-- **게임**: https://kg-jsy-deploy.web.app · **관리자(임시)**: https://kg-jsy-deploy.web.app/admin.html
-- **플레이어**: 익명 로그인(자동). Firestore에 진척도 `users/{uid}`(판·판결·정답·반전 정답·최고 연속·만난 사건)와 판 기록 `runs/{id}`(사건별 판결·진실·반전·질문 수·변론)를 저장. 시작 화면에 내 기록 표시.
-- **관리자**: 고정 관리자 계정(admin@kg-jsy-deploy.web.app) + 커스텀 클레임 `admin`. 처음엔 관리자 페이지에서 비밀번호를 입력해 [관리자 계정 만들기] → `node scripts/grant-admin.cjs`로 권한 부여. 요약·최근 판·플레이어별 진척도·사건별 정답률·게임 설정(반전/변론 확률, 모래시계, 공지).
-- **보안 규칙**: `firestore.rules` → `node scripts/deploy-rules.cjs` (서비스 계정 키는 `GOOGLE_APPLICATION_CREDENTIALS`, 저장소 밖 `.secret/`에 보관)
+- **게임**: https://kg-jsy-deploy.web.app · **관리자**: https://kg-jsy-deploy.web.app/admin.html (구글 로그인, 관리자 이메일은 `firestore.rules`에서만 검증)
+- **로그인 설계**: 접속하면 익명 로그인으로 바로 플레이. 게임 오버 때 랭킹 등록·길잡이 남기기를 하려면 구글 로그인 → 익명 계정을 구글에 연결(`linkWithPopup`)해 기록이 이어진다.
+- **모듈**: `public/js/hg-firebase.js`(초기화·인증·관리자 판별) · `hg-progress.js`(진척도·판 기록) · `hg-ranking.js`(사신 랭킹) · `hg-guides.js`(동료 사신 길잡이) · `hg-db.js`(게임에 `window.HGDB`로 노출) · `reaper-skins.js`(사신 외형 — 1~3위·동료 스킨)
+- **데이터**
+  - `users/{uid}` 진척도 · `runs/{id}` 판별 심판 기록 · `config/game` 게임 설정(관리자)
+  - `rankings/{uid}` { name(가운데 가림), best(연속으로 맞힌 망자 수), title, lastCase, updatedAt } — 기존 최고보다 높을 때만 갱신(규칙에서도 강제)
+  - `guides/{사건id}_{uid}` { stage(사건 id), stageTitle, round, text(≤40자), hidden, tier, name, createdAt } — 사건마다 1인 1개, 관리자가 숨김/삭제
+- **사신 외형**: 랭킹 1위 왕관·2위 후광·3위 뿔 + 망토 장식과 기운. `REAPER_SKINS`에 항목만 추가하면 새 등급을 만들 수 있다.
+- **보안 규칙**: `firestore.rules` → `node scripts/deploy-rules.cjs` (서비스 계정 키는 `GOOGLE_APPLICATION_CREDENTIALS`, 저장소 밖 `.secret/`)
 - **배포**: `firebase deploy --only hosting` (서비스 계정으로)
 - **AI 서버**: `functions/` (Cloud Functions 2세대, Secret Manager의 OPENAI_API_KEY). Blaze 요금제 + 서비스 계정 IAM 권한이 있어야 배포 가능. 배포 전까지 Firebase 버전은 내장 심문 엔진으로 동작.

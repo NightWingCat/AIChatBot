@@ -47,29 +47,23 @@
 </head>
 <body>
   <header>
-    <h1>☠ 지옥문의 사신 — 관리자 <small>(임시)</small></h1>
-    <div class="row"><a href="./" style="color:var(--heaven)">게임으로</a><button id="logout" class="ghost" hidden>로그아웃</button></div>
+    <h1>☠ 지옥문의 사신 — 관리자</h1>
+    <div class="row"><span id="who" class="note"></span><a href="./" style="color:var(--heaven)">게임으로</a><button id="logout" class="ghost" hidden>로그아웃</button></div>
   </header>
   <main>
     <!-- 로그인 -->
     <section id="login" class="box login" hidden>
       <h2>관리자 로그인</h2>
-      <form id="login-form">
-        <input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password" required minlength="6" />
-        <div class="row" style="justify-content:center;margin-top:10px">
-          <button type="submit">로그인</button>
-        </div>
-      </form>
+      <p class="note">관리자 구글 계정으로 로그인하세요.</p>
+      <button id="google-login" style="margin-top:8px">G 구글로 로그인</button>
       <p id="login-msg" class="msg"></p>
     </section>
 
-    <!-- 권한 대기 -->
-    <section id="pending" class="box login" hidden>
-      <h2>관리자 권한 대기 중</h2>
-      <p class="note">관리자 계정이 만들어졌습니다. 권한이 부여되는 중이니 잠시 뒤 [다시 확인]을 누르세요.</p>
-      <p class="uid" id="pending-uid"></p>
-      <button id="recheck">다시 확인</button>
-      <p id="pending-msg" class="msg"></p>
+    <!-- 관리자 아님 -->
+    <section id="denied" class="box login" hidden>
+      <h2>관리자 권한이 없습니다</h2>
+      <p class="note">이 구글 계정은 관리자로 등록되어 있지 않습니다. 관리자 계정으로 다시 로그인하세요.</p>
+      <button id="switch">다른 계정으로 로그인</button>
     </section>
 
     <!-- 대시보드 -->
@@ -78,6 +72,19 @@
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">요약</h2><button id="reload" class="ghost">새로고침</button></div>
         <div class="cards" id="cards" style="margin-top:12px"></div>
         <p class="note" id="scope-note"></p>
+      </div>
+
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">🕯 동료 사신 길잡이</h2>
+          <label class="note" style="margin:0"><input type="checkbox" id="g-hidden-only" /> 숨긴 글만</label></div>
+        <p class="note">숨기면 다른 사신에게 보이지 않습니다(복구 가능). 삭제는 되돌릴 수 없습니다.</p>
+        <div class="tbl-wrap"><table id="guides"></table></div>
+      </div>
+
+      <div class="box">
+        <h2>🏆 사신 랭킹</h2>
+        <p class="note">삭제하면 그 사신의 최고 기록이 사라지고, 다음 게임 오버 기록부터 다시 쌓입니다.</p>
+        <div class="tbl-wrap"><table id="rankings"></table></div>
       </div>
 
       <div class="box">
@@ -112,57 +119,92 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-    import { getFirestore, collection, query, orderBy, limit, getDocs, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getFirestore, collection, query, orderBy, limit, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
     import { firebaseConfig } from './js/firebase-config.js';
 
-    // 관리자 계정은 이 고정 이메일 하나 (메일함은 없어도 됨). 비밀번호는 코드에 두지 않는다.
-    const ADMIN_EMAIL = 'admin@kg-jsy-deploy.web.app';
+    // 관리자 판별은 Firestore 보안 규칙이 한다(인증된 관리자 이메일). 이 페이지엔 관리자 이메일을 두지 않고,
+    // 관리자만 읽을 수 있는 조회(숨김 포함 길잡이 목록)가 통과하는지로 화면을 나눈다.
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     const $ = (s) => document.querySelector(s);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    const show = (id) => { for (const s of ['#login', '#pending', '#dash']) $(s).hidden = s !== id; };
+    const show = (id) => { for (const s of ['#login', '#denied', '#dash']) $(s).hidden = s !== id; };
     const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
     const when = (t) => { const d = t?.toDate ? t.toDate() : t ? new Date(t) : null; return d ? d.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; };
     const V = { heaven: '천국', hell: '지옥' };
-    const AUTH_MSG = { 'auth/invalid-credential': '비밀번호가 맞지 않거나, 아직 관리자 계정이 없습니다.', 'auth/wrong-password': '비밀번호가 맞지 않습니다.', 'auth/user-not-found': '관리자 계정이 아직 없습니다. [관리자 계정 만들기]를 누르세요.', 'auth/email-already-in-use': '관리자 계정이 이미 있습니다. 로그인하세요.', 'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.', 'auth/too-many-requests': '시도가 너무 많습니다. 잠시 후 다시 시도하세요.' };
-    const authErr = (e) => AUTH_MSG[e.code] || `오류: ${e.code || e.message}`;
+    const TIER = { rank1: '👑 1위', rank2: '🥈 2위', rank3: '🥉 3위' };
 
-    $('#login-form').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      $('#login-msg').className = 'msg'; $('#login-msg').textContent = '로그인 중…';
-      const pw = $('#pw').value;
-      try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pw); }
-      catch (e) {
-        if (!['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'].includes(e.code)) { $('#login-msg').className = 'msg err'; $('#login-msg').textContent = authErr(e); return; }
-        // 관리자 계정이 아직 없으면 입력한 비밀번호로 바로 만든다. 이미 있으면 비밀번호가 틀린 것.
-        try {
-          $('#login-msg').textContent = '관리자 계정이 없어 이 비밀번호로 만드는 중…';
-          await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, pw);
-        } catch (e2) {
-          $('#login-msg').className = 'msg err';
-          $('#login-msg').textContent = e2.code === 'auth/email-already-in-use' ? '비밀번호가 틀렸습니다.' : authErr(e2);
-        }
-      }
-    });
-    $('#logout').addEventListener('click', () => signOut(auth));
-    $('#recheck').addEventListener('click', () => check(auth.currentUser, true));
-    $('#reload').addEventListener('click', loadAll);
-
-    async function check(user, force = false) {
-      if (!user || user.isAnonymous) { $('#logout').hidden = true; show('#login'); return; }
-      $('#logout').hidden = false;
-      const tok = await user.getIdTokenResult(force);
-      if (tok.claims.admin !== true) {
-        $('#pending-uid').textContent = `계정 UID: ${user.uid}`;
-        $('#pending-msg').textContent = force ? '아직 권한이 없습니다.' : '';
-        show('#pending'); return;
-      }
-      show('#dash'); loadAll();
+    async function login() {
+      $('#login-msg').className = 'msg'; $('#login-msg').textContent = '로그인 창을 여는 중…';
+      try { await signInWithPopup(auth, provider); $('#login-msg').textContent = ''; }
+      catch (e) { $('#login-msg').className = 'msg err'; $('#login-msg').textContent = e.code === 'auth/popup-closed-by-user' ? '' : `로그인 실패: ${e.code || e.message}`; }
     }
-    onAuthStateChanged(auth, (u) => check(u));
+    $('#google-login').addEventListener('click', login);
+    $('#switch').addEventListener('click', async () => { await signOut(auth); login(); });
+    $('#logout').addEventListener('click', () => signOut(auth));
+    $('#reload').addEventListener('click', loadAll);
+    $('#g-hidden-only').addEventListener('change', loadGuides);
+
+    async function isAdmin() {
+      try { await getDocs(query(collection(db, 'guides'), limit(1))); return true; } catch { return false; }
+    }
+    onAuthStateChanged(auth, async (u) => {
+      const google = u && !u.isAnonymous && u.providerData.some((p) => p.providerId === 'google.com');
+      $('#logout').hidden = !google;
+      $('#who').textContent = google ? (u.displayName || u.email || '') : '';
+      if (!google) { show('#login'); return; }
+      if (!(await isAdmin())) { show('#denied'); return; }
+      show('#dash'); loadAll();
+    });
+
+    // ── 동료 사신 길잡이: 조회 · 숨김/복구 · 삭제 ──
+    async function loadGuides() {
+      const t = $('#guides');
+      t.innerHTML = '<tr><td class="note">불러오는 중…</td></tr>';
+      try {
+        const snap = await getDocs(query(collection(db, 'guides'), orderBy('createdAt', 'desc'), limit(300)));
+        let rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if ($('#g-hidden-only').checked) rows = rows.filter((g) => g.hidden);
+        t.innerHTML = '<tr><th>남긴 때</th><th>사신</th><th>망자(스테이지)</th><th>라운드</th><th>길잡이</th><th>상태</th><th></th></tr>'
+          + (rows.length ? rows.map((g) => `<tr data-id="${esc(g.id)}"><td>${when(g.createdAt)}</td><td>${esc(g.name)} ${TIER[g.tier] ? `<span class="note">${TIER[g.tier]}</span>` : ''}</td>
+            <td>「${esc(g.stageTitle)}」 <span class="uid">${esc(g.stage)}</span></td><td>${g.round ?? ''}</td><td class="wrap">${esc(g.text)}</td>
+            <td>${g.hidden ? '<span class="bad">숨김</span>' : '<span class="ok">공개</span>'}</td>
+            <td><div class="row"><button class="ghost" data-act="toggle">${g.hidden ? '다시 공개' : '숨기기'}</button><button class="ghost" data-act="del">삭제</button></div></td></tr>`).join('')
+            : '<tr><td colspan="7" class="note">길잡이가 없습니다.</td></tr>');
+        t.querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', async () => {
+          const id = b.closest('tr').dataset.id, g = rows.find((x) => x.id === id);
+          try {
+            if (b.dataset.act === 'toggle') await updateDoc(doc(db, 'guides', id), { hidden: !g.hidden });
+            else { if (!confirm(`이 길잡이를 삭제할까요? 되돌릴 수 없습니다.\n\n"${g.text}"`)) return; await deleteDoc(doc(db, 'guides', id)); }
+            loadGuides();
+          } catch (e) { alert(`처리 실패: ${e.code || e.message}`); }
+        }));
+      } catch (e) { t.innerHTML = `<tr><td class="bad">불러오기 실패: ${esc(e.code || e.message)}</td></tr>`; }
+    }
+
+    // ── 사신 랭킹: 조회 · 삭제 ──
+    async function loadRankings() {
+      const t = $('#rankings');
+      t.innerHTML = '<tr><td class="note">불러오는 중…</td></tr>';
+      try {
+        const snap = await getDocs(query(collection(db, 'rankings'), orderBy('best', 'desc'), limit(200)));
+        const rows = snap.docs.map((d, i) => ({ id: d.id, rank: i + 1, ...d.data() }));
+        t.innerHTML = '<tr><th>순위</th><th>사신</th><th>최고 기록</th><th>칭호</th><th>마지막 사건</th><th>갱신</th><th>UID</th><th></th></tr>'
+          + (rows.length ? rows.map((r) => `<tr data-id="${esc(r.id)}"><td>${r.rank <= 3 ? Object.values(TIER)[r.rank - 1] : `${r.rank}위`}</td><td>${esc(r.name)}</td><td>${r.best}명</td>
+            <td>${esc(r.title)}</td><td>${esc(r.lastCase)}</td><td>${when(r.updatedAt)}</td><td class="uid">${esc(r.id.slice(0, 8))}</td>
+            <td><button class="ghost" data-act="del">삭제</button></td></tr>`).join('')
+            : '<tr><td colspan="8" class="note">랭킹 기록이 없습니다.</td></tr>');
+        t.querySelectorAll('button[data-act=del]').forEach((b) => b.addEventListener('click', async () => {
+          const r = rows.find((x) => x.id === b.closest('tr').dataset.id);
+          if (!confirm(`${r.name}(${r.best}명)의 랭킹 기록을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+          try { await deleteDoc(doc(db, 'rankings', r.id)); loadRankings(); } catch (e) { alert(`삭제 실패: ${e.code || e.message}`); }
+        }));
+      } catch (e) { t.innerHTML = `<tr><td class="bad">불러오기 실패: ${esc(e.code || e.message)}</td></tr>`; }
+    }
 
     // ── 게임 설정 ──
     async function loadConfig() {
@@ -190,6 +232,7 @@
 
     // ── 데이터 ──
     async function loadAll() {
+      loadGuides(); loadRankings();
       $('#cards').innerHTML = '<span class="note">불러오는 중…</span>';
       try {
         await loadConfig();
