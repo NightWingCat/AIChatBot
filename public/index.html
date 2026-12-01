@@ -255,10 +255,11 @@
     .blank.slot.ok { box-shadow: inset 0 -3px 0 #4ade80; }
     .blank.just { animation: blankopen .7s cubic-bezier(.2, 1.4, .4, 1) both; }
     @keyframes slotpulse { 50% { box-shadow: inset 0 -3px 0 #8fe3ff, 0 0 10px rgba(143, 227, 255, .6); } }
-    .cards { flex: none; padding: 6px 8px 8px; background: #0f1422; border-left: 3px solid #8fe3ff; }
-    .cards .lbl { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; color: #8fe3ff; margin-bottom: 5px; }
-    .cards .tray { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; }
-    .wcard { font-family: 'Jua', sans-serif; font-size: 15.5px; padding: 4px 10px; color: #0c1424; background: #eaf6ff; border: 0; cursor: grab;
+    /* 단어 카드 패: 무대 아래 가운데(사신과 망자 사이) — 위쪽 심판 주제의 빈칸으로 끌어다 놓는다 */
+    .cards { position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); width: 40%; z-index: 4; padding: 6px 8px 8px; background: rgba(10, 16, 30, .9); box-shadow: 0 0 0 2px #8fe3ff, 0 0 16px rgba(143, 227, 255, .35); }
+    .cards .lbl { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: clamp(11px, 1vw, 14px); color: #8fe3ff; margin-bottom: 5px; }
+    .cards .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 30px; }
+    .wcard { font-family: 'Jua', sans-serif; font-size: clamp(14px, 1.45vw, 20px); padding: 5px 12px; color: #0c1424; background: #eaf6ff; border: 0; cursor: grab;
       box-shadow: 0 -2px 0 0 #3a6ea8, 0 2px 0 0 #3a6ea8, -2px 0 0 0 #3a6ea8, 2px 0 0 0 #3a6ea8, 3px 3px 0 0 rgba(0,0,0,.5); animation: tagpop .3s steps(3) both; }
     .wcard.sel { background: #ffe27a; transform: translateY(-3px); box-shadow: 0 -2px 0 0 #a07a20, 0 2px 0 0 #a07a20, -2px 0 0 0 #a07a20, 2px 0 0 0 #a07a20, 0 0 12px #ffd35a; }
     .wcard.used { opacity: .3; }
@@ -378,6 +379,10 @@
           <div class="tags right" id="tags-right"></div>
           <div id="crow-say" class="crow-say" hidden aria-live="polite"></div>
           <div id="topic-board" class="topic-board" hidden></div>
+          <div class="cards" id="cards" hidden>
+            <div class="lbl"><span>🃏 단어 카드 — 빈칸으로 끌어다 놓기 (또는 카드 → 빈칸 누르기)</span><button type="button" class="px-btn check" id="check-btn">🔍 진실 확인 ⏳1</button></div>
+            <div class="tray" id="tray"></div>
+          </div>
           <div id="bubble-reaper" class="bubble reaper" hidden></div>
           <div id="hunch" class="hunch" hidden></div>
           <div id="bubble-sinner" class="bubble sinner" hidden></div>
@@ -402,10 +407,6 @@
       <h2>🔥 심문 <span class="side-auth"><small class="engine-tag" id="engine-tag"></small>
         <a id="admin-link" href="admin.html" class="px-btn icon-btn" hidden>🛠 관리자</a>
         <button type="button" id="login-btn" class="px-btn gold icon-btn login">G 구글 로그인</button></span></h2>
-      <div class="cards" id="cards" hidden>
-        <div class="lbl"><span>🃏 단어 카드 — 카드를 고른 뒤 무대 위 빈칸을 누르세요 (끌어다 놓아도 됨)</span><button type="button" class="px-btn check" id="check-btn">🔍 진실 확인 ⏳1</button></div>
-        <div class="tray" id="tray"></div>
-      </div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="truth-next" id="truth-next" hidden>⚖ <b>진실만을 말하라</b> — 이번 질문 한 번은 무엇을 묻든 진실만 답한다. 신중하게!</div>
       <div class="suggest" id="suggest" hidden>
@@ -2011,7 +2012,7 @@
     phone: { t: "하은이 빠지자 서진은 폰으로 {1} 중이었고, {2}이 하은을 구했으며 사진은 {3} 올렸다.", base: ["119 통화", "낚시꾼들", "하은이 실수로"], alt: ["몰래 녹화", "낚시꾼들", "서진이 놀리려"], ban: ["119", "게시", "녹화", "놀렸", "놀리", "신고", "실수", "올려", "올렸", "올린", "전화", "찍고", "찍던", "찍어", "찍었", "찍은", "촬영", "통화"] },
     donor: { t: "날짜 지난 음식은 {1} 급식으로 보냈고, 기부금은 {2}이었으며 서류는 {3} 태워졌다.", base: ["박 사장이", "부풀린 금액", "장례 다음 날"], alt: ["아들이 몰래", "집 판 돈", "장례 다음 날"], ban: ["보낸", "보냈", "부풀", "뻥튀기", "아들", "자식", "집을판", "집을팔", "집판", "집팔", "팔아", "팔았"] },
     bread: { t: "할머니는 매일 {1}에 계산대 밑 컵에 {2}을 넣고 빵을 가져가, 옆집 아이에게 {3} 주었다.", base: ["새벽", "빵값 동전", "공짜로"], alt: ["새벽", "오락실 동전", "돈을 받고"], ban: ["가짜", "공짜", "돈받", "돈은받", "돈을받", "동전", "만원", "무료", "아침값", "오락실", "위조"] },
-    courier: { t: "불은 {1}에서 시작됐고, 할아버지를 먼저 찾은 건 {2}이며, 상금은 {3}로 갔다.", base: ["도윤의 오토바이", "옆방 대학생", "도윤 주머니"], alt: ["다른 승용차", "옆방 대학생", "대학생 병학원비"], ban: ["다른차", "독차지", "발화", "병원비", "불낸", "불냈", "불을낸", "불을냈", "상금", "승용차", "시작됐", "시작된", "시작했", "어디서났", "원인", "주머니", "챙겼", "챙긴"] },
+    courier: { t: "불은 {1}에서 시작됐고, 할아버지를 먼저 찾은 건 {2}이며, 상금은 {3}로 갔다.", base: ["도윤의 오토바이", "옆방 대학생", "도윤 주머니"], alt: ["다른 승용차", "옆방 대학생", "대학생 병원비"], ban: ["다른차", "독차지", "발화", "병원비", "불낸", "불냈", "불을낸", "불을냈", "상금", "승용차", "시작됐", "시작된", "시작했", "어디서났", "원인", "주머니", "챙겼", "챙긴"] },
     leak: { t: "정우현은 {1}에서 빼낸 철근 자료를 {2}에게 보냈고, 계좌의 돈은 {3} 받은 것이다.", base: ["회의실", "기자와 정부 기관", "대출로"], alt: ["회의실", "철근 업체 사장", "협박해서"], ban: ["기관", "기자", "대출", "사장", "신고", "업체", "입막음", "정부", "제보", "퇴직금", "협박"] },
     son: { t: "준호는 {1} 치료를 끊었고, 연금으로 {2}를 샀으며 유언장 도장은 {3} 찍었다.", base: ["제 판단으로", "자기 차", "준호가 대신"], alt: ["아버지 뜻대로", "휠체어 승합차", "준호가 대신"], ban: ["결정", "내차", "네차", "니차", "뜻대로", "뜻을", "뜻이", "승합차", "싫다", "싫어", "원하", "원하신", "원해", "원했", "자동차", "차를샀", "차샀", "판단", "할부", "휠체어"] },
     ramen: { t: "사토는 {1} 취한 단골을 가게 밖으로 내보내고, {2}를 불러 {3} 봉지를 들려 보냈다.", base: ["가스불이 위험해", "택시", "국물"], alt: ["봉투를 훔친 뒤", "택시", "국물"], ban: ["가스", "버너", "봉투", "빼갔", "빼낸", "빼냈", "위험", "퇴직금", "훔쳤", "훔치", "훔친"] },
@@ -2034,8 +2035,8 @@
     resell: { t: "판매자는 계정 {1}를 돌려 쓰고, 후기 {2}을 가짜로 채웠으며, 연락 온 구매자에겐 {3}.", base: ["일곱 개", "절반", "차단만 해 버렸다"], alt: ["일곱 개", "절반", "제 돈으로 환불했다"], ban: ["내돈", "물어주", "물어준", "물어줬", "자기돈", "제돈", "차단", "환불"] },
     hiking: { t: "회장은 {1}를 무시하고 산에 올랐고, 회원 {2} 명을 데리고 내려왔으며, 구조 신고는 {3}.", base: ["폭설 경보", "열한", "몇 시간 미뤘다"], alt: ["폭설 경보", "열한", "곧바로 했다"], ban: ["곧바로", "늦게", "늦췄", "몇시간", "미룬", "미뤄", "미뤘", "입맞", "즉시"] },
     boarder: { t: "미유키는 {1}고 둘러대고 통장을 들고 은행에 {2} 갔고, 하숙비는 {3} 밀려 있었다.", base: ["학교 간다", "출금을 막으러", "석 달"], alt: ["학교 간다", "돈을 다 빼러", "석 달"], ban: ["공범", "넘기러", "넘기려", "막았", "막으러", "막으려", "빼러", "빼려", "인출하러", "인출하려", "일당", "지켰", "지키려", "출금하러", "출금하려"] },
-    potter: { t: "{1} 제자 {2}의 스케치를 베껴 도쿄 전시에 먼저 냈고, 모리는 그 제자의 {3}를 냈다.", base: ["모리 본인이", "태오", "입학원비"], alt: ["선배 제자가", "태오", "입학원비"], ban: ["도용", "베껴", "베꼈", "베끼", "베낀", "선배", "표절", "훔쳐", "훔친"] },
-    surfer: { t: "리엄은 {1} 남자를 밀쳐 {2}를 부러뜨렸고, 그 남자의 병학원비는 {3}.", base: ["음주운전하려던", "코뼈", "몰래 내 줬다"], alt: ["자기를 신고한", "코뼈", "안 냈다"], ban: ["만취", "병원비", "복수", "비자", "신고", "운전", "원한", "음주", "취해", "취했", "치료비"] },
+    potter: { t: "{1} 제자 {2}의 스케치를 베껴 도쿄 전시에 먼저 냈고, 모리는 그 제자의 {3}를 냈다.", base: ["모리 본인이", "태오", "입원비"], alt: ["선배 제자가", "태오", "입원비"], ban: ["도용", "베껴", "베꼈", "베끼", "베낀", "선배", "표절", "훔쳐", "훔친"] },
+    surfer: { t: "리엄은 {1} 남자를 밀쳐 {2}를 부러뜨렸고, 그 남자의 병원비는 {3}.", base: ["음주운전하려던", "코뼈", "몰래 내 줬다"], alt: ["자기를 신고한", "코뼈", "안 냈다"], ban: ["만취", "병원비", "복수", "비자", "신고", "운전", "원한", "음주", "취해", "취했", "치료비"] },
     antique: { t: "나이절은 할머니들 항아리를 {1}라 속여 싸게 사서 {2}에서 팔았고, 그 돈은 {3} 들어갔다.", base: ["가짜", "런던 경매", "자기 주머니로"], alt: ["가짜", "런던 경매", "할머니들 통장에"], ban: ["독차지", "번돈", "수익", "입금", "챙겨", "챙겼", "챙긴", "통장", "판돈"] },
     kimjang: { t: "봉순은 {1} 땅을 며느리에게 줬고, 김장 300포기는 {2}. 그날은 {3}를 땠다.", base: ["아들 노름 막으려", "어르신 몫이었다", "연탄난로"], alt: ["계 모임 빚 피해", "식당에 팔렸다", "연탄난로"], ban: ["계모임", "계빚", "곗돈", "나눔", "나눠", "나눴", "노름", "도박", "떼먹", "모임돈", "모임빚", "식당", "지원금", "팔린", "팔아", "팔았"] },
     wedding: { t: "신랑이 축의금을 {1}로 빼돌리자 세 사람이 가방째 빼내 {2}에게 보냈고, 신랑은 {3}.", base: ["캐리어", "신부 어머니", "공항에서 잡혔다"], alt: ["캐리어", "자기들 한패", "공항에서 잡혔다"], ban: ["같은편", "공범", "남의이름", "돌려드", "돌려주", "돌려준", "돌려줬", "신부어머", "신부엄마", "신부에게", "신부쪽", "신부한테", "장모", "차명", "한패", "한편"] },
@@ -2059,7 +2060,37 @@
     // 판결 조건: 충족하면 그 쪽(type), 아니면 반대쪽. 반전 시나리오여도 같은 조건으로 판단한다
     const mn = MAINS[c.id];
     const main = mn ? { t: mn.t, fill: c.twist ? mn.alt : mn.base, other: c.twist ? mn.base : mn.alt, ban: mn.ban } : null;
+    if (main) { // 결정적 빈칸마다, 같은 마디(쉼표·마침표 사이)의 앞뒤 말뿌리 — 이걸 엮어 물으면 빈칸을 대놓고 묻는 것
+      const names = (c.group ? c.members.map((m) => m.name) : [c.name]).flatMap((n) => String(n).split(/\s+/));
+      main.ctx = [0, 1, 2].map((i) => (mn.base[i] === mn.alt[i] ? [] : contextStems(mn.t, i, names)));
+      // 가릴 말: 금지 말뿌리 + 결정적 빈칸의 두 버전 채움말에서 뽑은 말뿌리 (예: 사기꾼과 흥정했다 → 사기꾼·흥정)
+      const fillStems = [0, 1, 2].filter((i) => mn.base[i] !== mn.alt[i]).flatMap((i) => [mn.base[i], mn.alt[i]])
+        .flatMap((w) => contextStems(`{1} ${w}`, 0, names))
+        .filter((x) => [...x].length >= 2 && !STEM_WEAK.has(x) && !VEIL_SKIP.has(x));
+      main.veil = [...new Set([...(mn.ban || []), ...fillStems])];
+    }
     return { ...c, cond: { type, text }, level, side, main };
+  }
+
+  // 주제 문장에서 빈칸 {i+1}이 든 마디의 낱말 → 조사·어미를 떼어 2~3글자 말뿌리로 (이름·흔한 말은 뺌)
+  const STEM_TAIL = /(에게서|으로|에서|에게|마다|까지|부터|처럼|이고|였고|였다|했고|했다|하고|했으며|였으며|으며|고|며|다|를|을|이|가|은|는|에|로|와|과|도|만|의|요)$/;
+  const STEM_SKIP = new Set(['그날', '그때', '그날밤', '몰래', '정말', '진짜', '결국', '모두', '다시', '매일', '그리고', '한달', '새벽', '사람', '두사람', '세사람', '그', '밤', '날',
+    '이었', '중이었', '말엔', '뒤엔', '나자', '때문이', '때문', '동안', '너무', '먼저', '지난', '가져', '보냈', '들어갔', '시작됐', '이고', '였']);
+  const VEIL_SKIP = new Set(['계속', '않았', '써서', '동물', '받은', '갔다', '했다', '있었', '없이', '모두', '전부', '대부분', '자기', '직접']); // 가리면 문장이 안 읽히는 흔한 말
+  // 사람·흔한 이름씨: 혼자서는 '빈칸을 묻는 말'로 치지 않고, 다른 문맥 말과 함께 쓸 때만 센다
+  const STEM_WEAK = new Set(['할아버', '할머니', '아이', '친구', '남자', '사장', '멤버들', '가족', '학생', '회원', '기사', '강사', '간호사', '제자', '봉사단', '라이더',
+    '경비원', '꽃집', '이장', '새끼들', '알바', '아랫집', '옆집', '관리인', '단골', '학부모', '구매자', '아저씨', '다친', '사흘', '20분', '300', '가족']);
+  function contextStems(t, i, names = []) {
+    const clause = t.split(/[,.]/).find((x) => x.includes(`{${i + 1}}`)) || '';
+    const out = new Set();
+    for (const tok of clause.replace(/\{\d\}/g, ' ').split(/\s+/)) {
+      let w = tok.toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+      if (!w || names.some((n) => n && w.startsWith(n.toLowerCase()))) continue;
+      for (let k = 0; k < 2; k++) w = w.replace(STEM_TAIL, '');
+      w = [...w].slice(0, 3).join('');
+      if ([...w].length >= 2 && !STEM_SKIP.has(w)) out.add(w);
+    }
+    return [...out];
   }
 
   const GAME = { twistRate: 0.5 }; // 관리자 페이지(config/game)에서 바뀔 수 있음
@@ -2988,6 +3019,7 @@
       const card = S.cards.find((x) => x.id === S.slots[i]);
       return `<button type="button" class="blank slot${card ? ' filled' : ''}${i === just ? ' just' : ''}" data-i="${i}">${card ? esc(card.text) : '？？？'}</button>`;
     });
+    el.innerHTML = el.innerHTML.replace(/([,.])\s+/g, '$1<br>'); // 길면 마디(쉼표·마침표)마다 줄을 바꿈
     el.querySelectorAll('.slot').forEach((b) => {
       b.addEventListener('click', () => clickSlot(+b.dataset.i));
       b.addEventListener('dragover', (e) => { e.preventDefault(); b.classList.add('drop'); });
@@ -3075,10 +3107,34 @@
    *  경고 2번까지는 봐주고, 3번째부터는 경고마다 모래시계 1개를 거둔다 (빈칸 열기엔 세지 않음) */
   const GLOBAL_BAN = ['천국', '지옥', '죄를', '죄가', '죄지', '무죄', '유죄', '벌받', '벌을받', '처벌', '착한', '착해', '착하', '나쁜', '나빠', '나쁘', '판결', '심판', '일부러', '고의', '선행', '악행', '좋은사람', '나쁜사람', 'heaven', 'hell'];
   const banNorm = (q) => String(q || '').toLowerCase().replace(/[\s.,!?~…·'"“”‘’()[\]{}:;\-_/\\]+/g, '');
+  // 빈칸을 겨냥한 물음말 (뭐·왜·무슨·어떻게·누구… 때문)
+  const ASK_WORDS = /(뭐|무엇|무슨|뭘|뭔|왜|어째서|어떻게|어떤|누구|누가|누굴|어디|언제|이유|때문|까닭|무얼)/;
   function isDirect(q) {
     const n = banNorm(q);
     if (!n) return false;
-    return GLOBAL_BAN.some((w) => n.includes(w)) || (S.c?.main?.ban || []).some((w) => w && n.includes(w));
+    const m = S.c?.main;
+    if (GLOBAL_BAN.some((w) => n.includes(w)) || (m?.ban || []).some((w) => w && n.includes(w))) return true;
+    // 빈칸 주변 말을 두 개 이상 엮거나, 하나라도 물음말과 함께 쓰면 → 빈칸을 대놓고 묻는 것
+    //  예) "일요일마다 뭐 때문에 경보기를 눌렀지?" (일요일·경보기·눌렀 + 뭐·때문)
+    for (const stems of m?.ctx || []) {
+      const hit = stems.filter((w) => n.includes(w));
+      const strong = hit.filter((w) => !STEM_WEAK.has(w)).length;
+      if (strong >= 1 && (hit.length >= 2 || ASK_WORDS.test(n))) return true;
+    }
+    return false;
+  }
+  // 망자의 대답·정황에서 빈칸의 답이 되는 말(두 버전 모두)은 염라대왕이 가린다 — 망자는 진실을 말했지만 핵심은 ▒▒
+  function veil(text) {
+    const ban = S.c?.main?.veil || S.c?.main?.ban || [];
+    if (!ban.length || !text) return text;
+    let hit = false;
+    const out = String(text).replace(/[0-9A-Za-z가-힣]+/g, (tok) => {
+      const t = tok.toLowerCase();
+      if (ban.some((w) => w && t.includes(w))) { hit = true; return '▒'.repeat(Math.min([...tok].length, 4)); }
+      return tok;
+    });
+    if (hit && !S.veilNoted) { S.veilNoted = true; setTimeout(() => chatAdd('sys', '▒ = 심판 주제의 답이 되는 말 — 염라대왕이 가렸다. 다른 정황과 진실의 추로 가려내라.'), 0); }
+    return out;
   }
   function yeomraWarn() {
     S.warns = (S.warns || 0) + 1;
@@ -3099,8 +3155,8 @@
     const el = document.createElement('div');
     el.className = kind === 'clue' ? 'ftag clue' : 'ftag';
     el.dataset.fid = f.id;
-    el.textContent = f.tag || f.note;
-    el.title = kind === 'clue' ? '까마귀가 물어 온 단서 — 망자에게 물어 대조해 보라' : f.note;
+    el.textContent = veil(f.tag || f.note);
+    el.title = veil(f.note);
     el.dataset.by = f.by ?? 0;
     const groupCase = (S.members || []).length > 1; // 단체는 왼쪽 한 줄로 (오른쪽은 망자들이 차지)
     $(groupCase || n % 2 === 0 ? '#tags-left' : '#tags-right').append(el);
@@ -3450,7 +3506,7 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, cards: [], slots: {}, sel: null, struck: 0, checks: 0, warns: 0, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
+    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, cards: [], slots: {}, sel: null, struck: 0, checks: 0, warns: 0, veilNoted: false, speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
     endTruth();
     S.caseNo++;
     hideBubbles(); clearTags(); hideSuggest(); setVerdictButtons();
@@ -3493,8 +3549,8 @@
     S.mood = r.mood || 'calm';
     const who = S.members[r.by || 0] || S.members[0];
     $('#bubble-sinner').classList.toggle('truth', truth);
-    await say('sinner', r.reply, { name: truth ? `${who.name} — 진실만을 말한다` : who.name, by: r.by || 0 });
-    chatAdd('s', r.reply, truth ? `${who.name} (진실만을 말한다)` : who.name);
+    await say('sinner', veil(r.reply), { name: truth ? `${who.name} — 진실만을 말한다` : who.name, by: r.by || 0 });
+    chatAdd('s', veil(r.reply), truth ? `${who.name} (진실만을 말한다)` : who.name);
     if (truth) { endTruth(); setTimeout(() => $('#bubble-sinner').classList.remove('truth'), 2500); }
     S.nearFact = r.near || null;
     const newFacts = [];
@@ -3505,7 +3561,7 @@
       const f = S.c.facts.find((x) => x.id === id);
       if (!f) continue;
       newFacts.push(f);
-      addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`);
+      addTag(f); chatAdd('fact', `◆ 정황: ${veil(f.note)}`);
     }
     weighAnswer(r, q, newFacts, truth);
     if (!r.factIds?.length && r.hint) { chatAdd('sys', `💭 사신의 감: "${r.hint}" 쪽을 파고들어 보자…`); showHunch(r.hint); }
