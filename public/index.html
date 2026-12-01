@@ -2649,8 +2649,16 @@
   }
   // 한 글자 찍는 간격(ms) — 천천히 읽히도록 여유 있게. 말풍선을 누르면 바로 끝까지 보인다
   const TYPE_MS = { crow: 55, reaper: 42, sinner: 45 };
-  // 다 찍힌 뒤 읽을 시간: 글자 수에 비례 (최소·최대 사이)
-  const readPause = (text, min = 900, max = 4500, per = 32) => sleep(Math.min(max, Math.max(min, [...String(text)].length * per)));
+  // 다 찍힌 뒤 읽을 시간: 글자 수에 비례 (최소·최대 사이). 무대를 누르면 바로 넘어간다
+  function readPause(text, min = 900, max = 4500, per = 32) {
+    const ms = Math.min(max, Math.max(min, [...String(text)].length * per));
+    return new Promise((resolve) => {
+      const wrap = $('#stage-wrap');
+      const done = () => { clearTimeout(t); wrap.removeEventListener('click', done); resolve(); };
+      const t = setTimeout(done, ms);
+      setTimeout(() => wrap.addEventListener('click', done), 150); // 타자를 끝내려고 누른 클릭은 건너뛰지 않게
+    });
+  }
   function say(who, text, { name, plea = false, by } = {}) {
     const el = $(BUBBLES[who]);
     if (who !== 'crow') {
@@ -3117,7 +3125,7 @@
     renderHUD();
     await banner(`${c.species ? '이변! 동물 망자' : c.group ? '이변! 망자 ' + members.length + '인' : '망자 입장'}<small>#${String(S.caseNo).padStart(3, '0')} ${esc(c.title)}</small>`, c.species || c.group ? 'blue' : '', 1200);
     await say('crow', crowFull(c), { name: '까악~ 전령이 도착했소' });
-    await readPause(crowFull(c), 2200, 5000, 45); // 사인 설명을 읽을 시간을 두고 주제 보드로
+    await readPause(crowFull(c), 5000, 9000, 110); // 사인 설명을 충분히 읽을 시간을 두고 주제 보드로 (무대를 누르면 바로)
     showTopics(c);
     if (S.pendingQ == null) await sleep(900);
     await say('sinner', c.intro, { name: members[0].name, by: 0 });
@@ -3139,7 +3147,7 @@
     S.askedQ.add(qNorm(q));
     if (truth) { beep(1568, 0.4, 'sine', 0.05); beep(2093, 0.5, 'sine', 0.04, 0.1); } // 예고는 이미 했으니 짧은 종소리만
     await say('reaper', q, { name: '사신' });
-    await readPause(q, 700, 1500, 30); // 사신의 질문을 읽을 틈
+    await readPause(q, 1600, 3000, 90); // 사신의 질문을 읽을 틈 (망자가 답하면 질문 말풍선은 사라지므로)
     const r = await answer(S.c, q, { truth });
     S.mood = r.mood || 'calm';
     const who = S.members[r.by || 0] || S.members[0];
