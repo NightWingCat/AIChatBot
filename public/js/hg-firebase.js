@@ -68,3 +68,6 @@ export async function checkAdmin() {
   if (!auth.currentUser || auth.currentUser.isAnonymous) return false;
   try { await getDocs(query(collection(db, 'guides'), limit(1))); return true; } catch { return false; }
 }
+
+// 서버 AI 호출용 로그인 토큰 (서버가 구글 로그인한 사신인지 확인)
+export async function idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; }

@@ -471,8 +471,9 @@
       <div class="field">
         <label for="s-engine">심문 엔진</label>
         <select id="s-engine">
-          <option value="auto">자동 (AI 가능하면 AI, 아니면 내장)</option>
-          <option value="builtin">내장 엔진만</option>
+          <option value="auto">자동 — 준비된 질문은 내장, 그 밖의 질문은 AI 즉흥 답변</option>
+          <option value="ai">AI가 모든 질문에 답</option>
+          <option value="builtin">내장 엔진만 (AI 안 씀)</option>
         </select>
         <small id="s-server"></small>
       </div>
@@ -3007,7 +3008,8 @@
       if (!res.ok) throw new Error(`OpenAI ${res.status}`);
       content = (await res.json()).choices?.[0]?.message?.content;
     } else if (serverAI) {
-      const res = await fetch(`${API_BASE}api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
+      const tok = await window.HGDB?.idToken?.().catch(() => null); // 서버 AI는 로그인한 사신만 (키 남용 방지)
+      const res = await fetch(`${API_BASE}api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Bearer ${tok}` } : {}) }, body: JSON.stringify({ messages }) });
       if (!res.ok) throw new Error(`server ${res.status}`);
       content = (await res.json()).content;
     } else throw new Error('no-ai');
@@ -3015,8 +3017,9 @@
     if (typeof out.reply !== 'string' || !out.reply.trim()) throw new Error('bad-json');
     return out;
   }
-  const useAI = () => settings.engine !== 'builtin' && (apiKey || serverAI);
-  function engineLabel() { return useAI() ? `AI 심문 (${apiKey ? settings.model : '서버'})` : '내장 심문 엔진'; }
+  const aiReady = () => settings.engine !== 'builtin' && !!(apiKey || serverAI); // AI를 쓸 수 있나 (내 키 또는 서버)
+  const useAI = () => settings.engine === 'ai' && aiReady(); // 모든 질문을 AI가
+  function engineLabel() { return !aiReady() ? '내장 심문 엔진' : settings.engine === 'ai' ? `AI 심문 (${apiKey ? settings.model : '서버'})` : `내장 + AI 즉흥 (${apiKey ? settings.model : '서버'})`; }
 
   function builtinAnswer(c, q, { truth = false } = {}) {
     const n = norm(q);
@@ -3097,7 +3100,7 @@
         const tt = truth ? '\n[진실의 시간] 이번 대답은 무조건 진실만 말한다. 거짓·얼버무림 금지, "lie":false.' : '';
         const msgs = [{ role: 'system', content: sinnerSystemPrompt(c) }, ...S.chat, { role: 'user', content: `사신의 질문: ${q}\n(${pressure})${tt}` }];
         const out = await callLLM(msgs);
-        S.chat.push({ role: 'user', content: `사신의 질문: ${q}` }, { role: 'assistant', content: JSON.stringify({ reply: out.reply, speaker: out.speaker }) });
+        rememberTurn(q, out.reply);
         const ids = (Array.isArray(out.factIds) ? out.factIds : []).filter((id) => c.facts.some((f) => f.id === id));
         // AI가 factIds를 빠뜨려도, 답변 문장이 정황 대사와 많이 겹치면 드러난 것으로 본다 (2글자 조각 겹침 비율)
         const nq = norm(q);
@@ -3115,7 +3118,32 @@
         toast('AI 연결 실패 — 내장 심문 엔진으로 이어갑니다');
       }
     }
-    return builtinAnswer(c, q, { truth });
+    // 자동: 준비된 정황에 닿는 질문은 내장 엔진(일관성), 닿지 않는 질문은 AI가 사건 설정 안에서 즉흥으로 답한다
+    const b = builtinAnswer(c, q, { truth });
+    if (b.factIds.length || b.lie === true || !aiReady()) { rememberTurn(q, b.reply); return b; }
+    try { return await improvise(c, q, b); }
+    catch { rememberTurn(q, b.reply); return b; } // AI 실패 → 내장 답변 그대로
+  }
+  // 대화 기록(AI가 앞뒤 맥락을 알도록) — 내장 답변도 남겨 둔다
+  function rememberTurn(q, reply) {
+    S.chat.push({ role: 'user', content: `사신의 질문: ${q}` }, { role: 'assistant', content: JSON.stringify({ reply }) });
+    if (S.chat.length > 24) S.chat.splice(0, S.chat.length - 24);
+  }
+  // 준비된 정황에 없는 질문 → 사건 설정·비밀·지옥 조건을 알려 주고 망자가 즉석에서 답하게 한다
+  async function improvise(c, q, fallback) {
+    const msgs = [{ role: 'system', content: sinnerSystemPrompt(c) + '\n' + [
+      '[즉흥 답변] 이번 질문은 준비된 정황 목록에 딱 맞지 않는다. 사건 개요·비밀·캐릭터 설정 안에서 자연스럽게 지어내 답하라.',
+      '- 비밀(진실)과 모순되는 사실을 만들지 않는다. 정황 목록의 내용을 말하게 되면 그 id를 factIds에 넣는다.',
+      '- 사건과 동떨어진 질문(날씨·취미 등)이면 캐릭터답게 짧게 받아넘기되, 사건과 이어지는 실마리를 살짝 비친다.',
+      '- 지옥 조건을 스스로 실토하지 않는다. 조건에 다가가는 질문이면 규칙 5대로 변명·거짓말할 수 있고, 거짓이면 "lie":true.',
+    ].join('\n') }, ...S.chat, { role: 'user', content: `사신의 질문: ${q}` }];
+    const out = await callLLM(msgs);
+    rememberTurn(q, out.reply);
+    const ids = (Array.isArray(out.factIds) ? out.factIds : []).filter((id) => c.facts.some((f) => f.id === id)).slice(0, 1);
+    let by = fallback.by || 0;
+    if (c.group) { const sp = Number(out.speaker); if (Number.isInteger(sp) && sp >= 0 && sp < c.members.length) by = sp; }
+    const lie = out.lie === true;
+    return { reply: out.reply.trim(), factIds: lie ? [] : ids, mood: ['calm', 'nervous', 'crying', 'angry', 'smug'].includes(out.mood) ? out.mood : 'calm', by, lie: lie ? true : ids.length ? false : null, hint: ids.length || lie ? null : fallback.hint, improv: true };
   }
 
   function pleaTwist(c, verdict, fs) {

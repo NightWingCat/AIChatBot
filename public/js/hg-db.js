@@ -17,6 +17,7 @@ window.HGDB = {
   onUser: FB.onUser,
   googleLogin: FB.googleLogin, // 실패하면 예외 (게임 쪽에서 안내)
   logout: FB.logout,
+  idToken: () => safe(FB.idToken),
   checkAdmin: () => safe(FB.checkAdmin, false),
 
   loadProfile: () => safe(Profile.loadProfile),
