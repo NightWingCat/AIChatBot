@@ -106,14 +106,25 @@ if (ALT) {
   const missing = cases.filter((c) => !ALT[c.id]).map((c) => c.id);
   console.log(`반전 시나리오 ${Object.keys(ALT).length}개${missing.length ? ` (없음: ${missing.join(', ')})` : ''}`);
 }
-// 심문 주제(TOPICS) 검사: 사건마다 천국 주제·지옥 주제 각 1개 (1~18자)
+// 심문 주제(TOPICS) 검사: [천국 주제, 지옥 주제, 기본 추 무게, 반전 추 무게]
+//  추 무게(h/l/. 5자): 진실 쪽 2개 이상, 반대쪽 1개 이하 → 정황을 다 캐면 진실의 추가 진실 쪽으로 기운다
 if (!process.argv[2]) {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
   const a = html.indexOf('const TOPICS = '), b = html.indexOf('\n  };', a);
   const TOPICS = a < 0 ? {} : eval('(' + html.slice(a + 15, b + 4) + ')');
   for (const c of cases) {
+    const err = (m) => errors.push(`[topic:${c.id}] ${m}`);
     const t = TOPICS[c.id];
-    if (!Array.isArray(t) || t.length !== 2 || t.some((x) => typeof x !== 'string' || !x || [...x].length > 18)) errors.push(`[topic:${c.id}] 천국·지옥 주제 [2개, 각 1~18자] 필요`);
+    if (!Array.isArray(t) || t.length !== 4) { err('[천국 주제, 지옥 주제, 기본 추 무게, 반전 추 무게] 필요'); continue; }
+    if (t.slice(0, 2).some((x) => typeof x !== 'string' || !x || [...x].length > 18)) err('천국·지옥 주제는 1~18자');
+    [[t[2], c.truth, '기본'], [t[3], ALT?.[c.id]?.truth, '반전']].forEach(([s, truth, w]) => {
+      if (!truth) return;
+      if (typeof s !== 'string' || !/^[hl.]{5}$/.test(s)) { err(`${w} 추 무게 형식 (h/l/. 5자)`); return; }
+      const n = { heaven: (s.match(/h/g) || []).length, hell: (s.match(/l/g) || []).length };
+      const other = truth === 'heaven' ? 'hell' : 'heaven';
+      if (n[truth] < 2) err(`${w}: 진실(${truth}) 쪽 무게가 2개 미만 (${s})`);
+      if (n[other] > 1) err(`${w}: 반대(${other}) 쪽 무게가 2개 이상 (${s})`);
+    });
   }
   console.log(`심문 주제 ${Object.keys(TOPICS).length}개`);
 }

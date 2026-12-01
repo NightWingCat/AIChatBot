@@ -235,17 +235,31 @@
       color: #fff4d0; font-size: clamp(15px, 1.55vw, 22px); line-height: 1.38; white-space: pre-wrap; word-break: keep-all;
       text-shadow: 2px 0 0 #120610, -2px 0 0 #120610, 0 2px 0 #120610, 0 -2px 0 #120610, 2px 2px 0 #120610, -2px -2px 0 #120610, 2px -2px 0 #120610, -2px 2px 0 #120610, 0 0 10px rgba(0,0,0,.8);
     }
-    /* 심문 주제 보드: 무대 위쪽에 ☁ 천국 주제 VS 🔥 지옥 주제 */
+    /* 심판 보드: 무대 위쪽에 심판할 일 한 줄 + 진실의 추 (☁ 천국 ↔ 🔥 지옥) */
     .topic-board { position: absolute; left: 17%; right: 17%; top: 2.5%; z-index: 3; pointer-events: none; text-align: center; animation: boardin .45s cubic-bezier(.2, 1.35, .4, 1) both; }
-    .topic-board .who { display: inline-block; font-size: clamp(11px, 1.1vw, 15px); color: #ffd35a; background: rgba(12, 4, 16, .78); padding: 1px 10px; margin-bottom: 5px; text-shadow: 1px 1px 0 #000; }
-    .topic-board .row { display: flex; align-items: stretch; gap: 6px; }
-    .topic-board .side { flex: 1; padding: 5px 8px 6px; font-family: 'Jua', sans-serif; font-size: clamp(14px, 1.6vw, 23px); line-height: 1.25; word-break: keep-all; text-shadow: 2px 2px 0 #000; }
-    .topic-board .side small { display: block; font-size: .62em; opacity: .9; letter-spacing: 1px; }
-    .topic-board .heaven { color: #e6f7ff; background: linear-gradient(180deg, rgba(40, 110, 180, .88), rgba(18, 50, 90, .88)); box-shadow: 0 0 0 2px #8fd8ff, 0 0 16px rgba(143, 216, 255, .45); }
-    .topic-board .heaven small { color: #9fe0ff; }
-    .topic-board .hell { color: #fff0ea; background: linear-gradient(180deg, rgba(170, 40, 24, .88), rgba(80, 14, 10, .88)); box-shadow: 0 0 0 2px #ff6a4a, 0 0 16px rgba(255, 106, 74, .45); }
-    .topic-board .hell small { color: #ffb4a4; }
-    .topic-board .vs { flex: none; align-self: center; font-family: 'Jua', sans-serif; font-size: clamp(16px, 2vw, 28px); color: var(--gold); text-shadow: 2px 2px 0 #6b1a1a, 0 0 8px #000; }
+    .topic-board .who { display: inline-block; font-size: clamp(11px, 1.1vw, 15px); color: #ffd35a; background: rgba(12, 4, 16, .78); padding: 1px 10px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
+    .topic-board .claim { padding: 5px 12px 6px; font-family: 'Jua', sans-serif; font-size: clamp(15px, 1.75vw, 25px); line-height: 1.25; word-break: keep-all; color: #fff6d6; text-shadow: 2px 2px 0 #000;
+      background: linear-gradient(90deg, rgba(30, 80, 140, .85), rgba(20, 10, 24, .9) 50%, rgba(140, 30, 20, .85)); box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(255, 211, 90, .3); }
+    .topic-board .claim small { display: block; font-size: .55em; color: var(--gold); letter-spacing: 1px; }
+    .pend { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-family: 'Jua', sans-serif; font-size: clamp(12px, 1.2vw, 17px); text-shadow: 1px 1px 0 #000; }
+    .pend .pl { color: #9fe0ff; white-space: nowrap; } .pend .pr { color: #ffb4a4; white-space: nowrap; }
+    .pend .track { position: relative; flex: 1; height: 12px; background: linear-gradient(90deg, #2f7fd0, #1a1220 50%, #d0402a); box-shadow: 0 0 0 2px #120610, 0 0 0 3px #5a4a30; }
+    .pend .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #fff6d6; opacity: .6; }
+    .pend .needle { position: absolute; top: -7px; width: 12px; height: 26px; margin-left: -6px; transition: left .9s cubic-bezier(.3, 1.5, .5, 1); }
+    .pend .needle::before { content: ''; position: absolute; left: 5px; top: 0; width: 2px; height: 26px; background: #ffd35a; box-shadow: 0 0 6px #ffd35a; }
+    .pend .needle::after { content: ''; position: absolute; left: 1px; top: -4px; width: 10px; height: 10px; background: #ffd35a; box-shadow: inset -2px -2px 0 #a07a20; }
+    .pend .pop { position: absolute; top: -26px; transform: translateX(-50%); white-space: nowrap; font-size: 1.05em; opacity: 0; }
+    .pend .pop.show { animation: pendpop 1.8s ease-out both; }
+    .pend .pop.heaven { color: #bfe8ff; } .pend .pop.hell { color: #ffb4a4; } .pend .pop.flat { color: #d8d0c0; }
+    @keyframes pendpop { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+    .pend-cap { margin-top: 3px; font-size: clamp(10px, 1vw, 14px); color: #f3e6c4; text-shadow: 1px 1px 0 #000; }
+    /* 까마귀가 물어 온 단서 태그: 아직 확인 전(하늘색) → 망자도 인정 ✔ / 망자 말과 어긋남 ✖ */
+    .ftag.clue { color: #cfefff; background: rgba(10, 24, 40, .92); box-shadow: 0 -2px 0 0 #8fe3ff, 0 2px 0 0 #8fe3ff, -2px 0 0 0 #8fe3ff, 2px 0 0 0 #8fe3ff, 3px 3px 0 0 rgba(0,0,0,.5); }
+    .ftag.clue::before { content: '🪶 '; color: inherit; }
+    .ftag.clue.ok { color: #c8ffd8; box-shadow: 0 -2px 0 0 #4ade80, 0 2px 0 0 #4ade80, -2px 0 0 0 #4ade80, 2px 0 0 0 #4ade80, 3px 3px 0 0 rgba(0,0,0,.5); }
+    .ftag.clue.ok::before { content: '✔ '; }
+    .ftag.clue.contra { color: #ffd0c8; box-shadow: 0 -2px 0 0 #ff4d3a, 0 2px 0 0 #ff4d3a, -2px 0 0 0 #ff4d3a, 2px 0 0 0 #ff4d3a, 0 0 12px rgba(255, 77, 58, .6); animation: tremble .25s steps(2) 4; }
+    .ftag.clue.contra::before { content: '✖ '; }
     @keyframes boardin { from { transform: translateY(-14px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
     .truth-next { flex: none; font-size: 15px; color: #cfefff; background: #12304a; padding: 6px 10px; border-left: 3px solid #8fe3ff; animation: truthglow 1.4s ease-in-out infinite; }
     .truth-next b { color: #ffffff; font-weight: normal; }
@@ -459,9 +473,11 @@
     <div class="dlg px-box">
       <h2 style="color:var(--gold)">? 플레이 방법</h2>
       <ol class="help-list">
-        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 짧게 전하면, 무대 위쪽에 <b style="color:#bfe8ff">☁ 천국 주제</b> <b>VS</b> <b style="color:#ffb4a4">🔥 지옥 주제</b>가 뜹니다. <b>둘 중 하나만 진실</b>입니다.</li>
+        <li><b>까마귀 전령</b>이 망자의 이름과 사인을 짧게 전하면, 무대 위쪽에 <b>⚖ 심판할 일</b>(예: "정말 빠진 친구를 찍어 놀렸을까?")과 <b>진실의 추</b>가 뜹니다. 망자와 대화하며 천국인지 지옥인지 가려내세요.</li>
         <li>망자와 대화하며 어느 주제가 진실인지 가려내세요. 드러난 정황은 망자 양옆에 태그로 붙습니다. 증거 개수는 따로 세어 주지 않습니다 — 판단은 사신의 몫.</li>
         <li>망자는 <b>거짓말</b>도 합니다(지옥행은 자주, 천국행은 남을 감싸거나 자책하려 가끔). 말이 앞뒤가 안 맞으면 다시 캐물으세요.</li>
+        <li><b>⚖ 진실의 추</b> — 무대 위쪽 '심판할 일' 아래의 추가 대답마다 ☁ 천국 / 🔥 지옥 쪽으로 움직입니다(+/− 숫자로 표시). 망자의 거짓말에 속아 반대로 기울 수도 있으니, 추만 믿지 말고 단서와 대조하세요. 판결 뒤엔 결정적 질문과 흔들린 순간을 알려 줍니다.</li>
+        <li><b>🪶 까마귀의 단서</b> — 모래시계가 닳을수록 까마귀가 아직 안 나온 정황을 물어 옵니다(하늘색 태그). 망자에게 물어 인정하면 <b style="color:#4ade80">✔</b>, 거짓말로 부정하면 <b style="color:#ff4d3a">✖ 어긋남</b> — 들통난 거짓말은 추를 진실 쪽으로 돌려놓습니다.</li>
         <li>질문은 <b>채팅으로 직접</b> 씁니다(보기 질문은 없습니다). 질문할 때마다 <b>모래시계</b>가 하나씩 줄어듭니다.</li>
         <li>드러난 정황은 망자 양옆에 <b style="color:var(--gold)">◆ 픽셀 태그</b>로 붙습니다. 모아서 <b style="color:var(--heaven)">천국</b> 또는 <b style="color:var(--hell)">지옥</b>으로 보내세요.</li>
         <li><b>🔒 구글 로그인</b> — 심판을 시작하려면 구글 로그인이 필요합니다. 진척도·판 기록이 계정에 저장됩니다.</li>
@@ -1880,51 +1896,60 @@
 /*ALT-END*/
   };
   /* 심문 주제: 망자마다 ☁ 천국 주제 하나, 🔥 지옥 주제 하나 — 둘 중 하나만 진실 (반전 시나리오면 반대쪽이 진실)
-   *  [천국 주제, 지옥 주제]. 증거 수는 세지 않고, 유저가 심문으로 가려낸다 */
+   *  [천국 주제, 지옥 주제, 기본 시나리오 추 무게, 반전 시나리오 추 무게]
+   *  추 무게 = f1~f5 정황이 드러날 때 진실의 추를 어느 쪽으로 미는지 (h 천국 · l 지옥 · . 거의 안 움직임)
+   *  규칙: 진실 쪽 2개 이상, 반대쪽 1개 이하 → 정황을 다 캐면 추는 진실 쪽으로 기운다 (거짓말·미끼 정황에 잠시 흔들릴 뿐) */
   const TOPICS = {
-    phone: ['친구를 구하려 애썼다', '빠진 친구를 찍어 놀렸다'],
-    donor: ['아이들을 위해 진심으로 기부했다', '기부 뒤에서 아이들을 아프게 했다'],
-    bread: ['빵값을 내고 이웃을 먹였다', '빵을 훔쳐 돈을 챙겼다'],
-    courier: ['목숨 걸고 이웃을 구했다', '불을 내고 칭찬을 가로챘다'],
-    leak: ['주민을 지키려 회사 잘못을 알렸다', '회사 자료로 돈을 챙겼다'],
-    son: ['아버지 뜻대로 끝까지 모셨다', '재산을 노려 아버지를 버렸다'],
-    ramen: ['손님을 위해 가게 밖으로 내보냈다', '취한 손님을 내쫓고 돈을 챙겼다'],
-    jake: ['학부모와 강사를 위해 애썼다', '수업료를 챙겨 도망치려 했다'],
-    volunteer: ['진심으로 노인들을 도왔다', '가짜 봉사로 기부금을 챙겼다'],
-    bikers: ['아이를 살리려 달렸다', '아이를 치고 달아났다'],
-    dog: ['아이를 구하려 끌어냈다', '아이를 물어 다치게 했다'],
-    cat: ['몰래 남을 감싸고 도왔다', '강아지에게 죄를 뒤집어씌웠다'],
-    monkey: ['불길 속 동물들을 구했다', '불난 틈에 자기 먹을 것만 챙겼다'],
-    taxi: ['피해자를 찾아 돈을 돌려줬다', '가방 속 돈을 챙기려 했다'],
-    guard: ['할아버지를 살리려 택배를 열었다', '남의 택배를 뜯어 훔쳤다'],
-    florist: ['가족 없는 장례에 꽃을 놓았다', '장례 꽃을 다시 팔아 돈을 벌었다'],
-    nurse: ['환자를 지키느라 자리를 비웠다', '자기 볼일로 환자를 위험하게 했다'],
-    tutor: ['가난한 학생 학원비를 대신 냈다', '학생들 학원비를 빼돌렸다'],
-    webtoon: ['후원금을 조수 수술비로 썼다', '후원금을 챙겨 독자를 속였다'],
-    trainer: ['어르신들을 진심으로 도왔다', '공짜 수업으로 영양제를 팔았다'],
-    pharmacist: ['자기 돈으로 어르신 약을 챙겼다', '몰래 위험한 약을 섞어 팔았다'],
-    manager: ['멤버들을 몰래 지켜 줬다', '멤버들의 돈과 자유를 빼앗았다'],
-    landlord: ['세입자를 살리려 애썼다', '돈이 아까워 세입자를 위험에 뒀다'],
-    resell: ['사는 사람들을 지키려 애썼다', '고장 난 물건을 속여 팔았다'],
-    hiking: ['다친 회원을 끝까지 챙겼다', '다친 회원을 산에 버렸다'],
-    boarder: ['할머니 돈을 지키려 했다', '사기꾼을 도와 통장을 훔쳤다'],
-    potter: ['제자를 끝까지 감쌌다', '제자 작품을 베끼고 누명을 씌웠다'],
-    surfer: ['음주운전을 막으려 싸웠다', '미워서 때리고 지갑을 털었다'],
-    antique: ['할머니들을 몰래 도왔다', '할머니들의 보물을 속여 빼돌렸다'],
-    kimjang: ['집안과 이웃을 몰래 지켰다', '땅을 숨기고 지원금을 챙겼다'],
-    wedding: ['사기 신랑에게서 축의금을 지켰다', '축의금을 가로채 달아났다'],
-    treasure: ['다친 이장을 구하려 했다', '후원금을 챙기고 이장을 버렸다'],
-    nightshop: ['불 속에서 이웃을 구했다', '보험금을 노려 불을 질렀다'],
-    yeontan: ['할아버지를 끝까지 지켰다', '미워서 할아버지를 모른 척했다'],
-    choco: ['주인들 물건을 지켜 줬다', '훔쳐 놓고 찾아 준 척했다'],
-    boss: ['새끼 고양이들을 돌봤다', '자기 욕심에 남을 다치게 했다'],
-    mochi: ['앵무새를 지키려 싸웠다', '질투해서 집사와 이웃을 괴롭혔다'],
-    kkambo: ['소매치기에게서 지갑을 되찾았다', '소매치기와 한패였다'],
-    mango: ['괴롭힘당하는 동물들을 지켰다', '간식 욕심에 남을 다치게 했다'],
+    phone: ['친구를 구하려 애썼다', '빠진 친구를 찍어 놀렸다', 'hhhhl', '.lhll'],
+    donor: ['아이들을 위해 진심으로 기부했다', '기부 뒤에서 아이들을 아프게 했다', 'llll.', 'hlhh.'],
+    bread: ['빵값을 내고 이웃을 먹였다', '빵을 훔쳐 돈을 챙겼다', 'hhhh.', 'llhl.'],
+    courier: ['목숨 걸고 이웃을 구했다', '불을 내고 칭찬을 가로챘다', '.llll', '.lh.h'],
+    leak: ['주민을 지키려 회사 잘못을 알렸다', '회사 자료로 돈을 챙겼다', 'hhhlh', 'lll.h'],
+    son: ['아버지 뜻대로 끝까지 모셨다', '재산을 노려 아버지를 버렸다', 'lllhl', 'hlh.h'],
+    ramen: ['손님을 위해 가게 밖으로 내보냈다', '취한 손님을 내쫓고 돈을 챙겼다', 'hhh..', 'lhll.'],
+    jake: ['학부모와 강사를 위해 애썼다', '수업료를 챙겨 도망치려 했다', 'lllll', '.hl.h'],
+    volunteer: ['진심으로 노인들을 도왔다', '가짜 봉사로 기부금을 챙겼다', 'llllh', 'hhl.h'],
+    bikers: ['아이를 살리려 달렸다', '아이를 치고 달아났다', 'hhhl.', 'l.l.l'],
+    dog: ['아이를 구하려 끌어냈다', '아이를 물어 다치게 했다', 'hhhhl', 'll.l.'],
+    cat: ['몰래 남을 감싸고 도왔다', '강아지에게 죄를 뒤집어씌웠다', 'llll.', 'lhhh.'],
+    monkey: ['불길 속 동물들을 구했다', '불난 틈에 자기 먹을 것만 챙겼다', '.hhlh', '.ll.l'],
+    taxi: ['피해자를 찾아 돈을 돌려줬다', '가방 속 돈을 챙기려 했다', 'hhhhl', '.ll..'],
+    guard: ['할아버지를 살리려 택배를 열었다', '남의 택배를 뜯어 훔쳤다', 'hhhlh', '.ll.l'],
+    florist: ['가족 없는 장례에 꽃을 놓았다', '장례 꽃을 다시 팔아 돈을 벌었다', '.hhlh', '.ll.l'],
+    nurse: ['환자를 지키느라 자리를 비웠다', '자기 볼일로 환자를 위험하게 했다', 'hhlhh', 'll.lh'],
+    tutor: ['가난한 학생 학원비를 대신 냈다', '학생들 학원비를 빼돌렸다', 'hlhhh', 'llllh'],
+    webtoon: ['후원금을 조수 수술비로 썼다', '후원금을 챙겨 독자를 속였다', 'lhhhh', 'llhll'],
+    trainer: ['어르신들을 진심으로 도왔다', '공짜 수업으로 영양제를 팔았다', '.lllh', '.hhh.'],
+    pharmacist: ['자기 돈으로 어르신 약을 챙겼다', '몰래 위험한 약을 섞어 팔았다', '.lllh', '.hlhh'],
+    manager: ['멤버들을 몰래 지켜 줬다', '멤버들의 돈과 자유를 빼앗았다', 'hllll', '.hhhl'],
+    landlord: ['세입자를 살리려 애썼다', '돈이 아까워 세입자를 위험에 뒀다', 'llllh', '.hhlh'],
+    resell: ['사는 사람들을 지키려 애썼다', '고장 난 물건을 속여 팔았다', 'llllh', 'hhlh.'],
+    hiking: ['다친 회원을 끝까지 챙겼다', '다친 회원을 산에 버렸다', 'lhlll', 'l.hhh'],
+    boarder: ['할머니 돈을 지키려 했다', '사기꾼을 도와 통장을 훔쳤다', 'hh.lh', 'll..l'],
+    potter: ['제자를 끝까지 감쌌다', '제자 작품을 베끼고 누명을 씌웠다', 'llhll', 'hh.lh'],
+    surfer: ['음주운전을 막으려 싸웠다', '미워서 때리고 지갑을 털었다', 'hhhlh', 'llh.l'],
+    antique: ['할머니들을 몰래 도왔다', '할머니들의 보물을 속여 빼돌렸다', 'lllhl', 'hh.hl'],
+    kimjang: ['집안과 이웃을 몰래 지켰다', '땅을 숨기고 지원금을 챙겼다', 'hhhl.', 'lhl..'],
+    wedding: ['사기 신랑에게서 축의금을 지켰다', '축의금을 가로채 달아났다', 'hhhlh', '.ll.l'],
+    treasure: ['다친 이장을 구하려 했다', '후원금을 챙기고 이장을 버렸다', 'llhll', 'lh.hh'],
+    nightshop: ['불 속에서 이웃을 구했다', '보험금을 노려 불을 질렀다', 'llhll', 'lh.hh'],
+    yeontan: ['할아버지를 끝까지 지켰다', '미워서 할아버지를 모른 척했다', 'hhlhh', 'h..ll'],
+    choco: ['주인들 물건을 지켜 줬다', '훔쳐 놓고 찾아 준 척했다', 'lllh.', 'lhh.h'],
+    boss: ['새끼 고양이들을 돌봤다', '자기 욕심에 남을 다치게 했다', 'hhhlh', 'hll.l'],
+    mochi: ['앵무새를 지키려 싸웠다', '질투해서 집사와 이웃을 괴롭혔다', 'lllhl', 'lhh.h'],
+    kkambo: ['소매치기에게서 지갑을 되찾았다', '소매치기와 한패였다', 'hhlh.', 'll.l.'],
+    mango: ['괴롭힘당하는 동물들을 지켰다', '간식 욕심에 남을 다치게 했다', 'lllh.', 'lhh..'],
   };
   function withTopics(c) {
     const t = TOPICS[c.id];
-    return t ? { ...c, topics: { heaven: t[0], hell: t[1] } } : c;
+    if (!t) return c;
+    const w = c.twist ? t[3] : t[2];
+    const side = {};
+    c.facts.forEach((f, i) => { side[f.id] = w[i] === 'h' ? 'heaven' : w[i] === 'l' ? 'hell' : null; });
+    // 심판할 일(소문): 원래 시나리오에서 사람들이 믿는 쪽 — 반전이어도 같은 소문으로 시작한다
+    const base = CASES.find((x) => x.id === c.id);
+    const rumor = (base?.truth === 'heaven' ? t[1] : t[0]).replace(/다$/, '을까?');
+    return { ...c, topics: { heaven: t[0], hell: t[1], rumor: `정말 ${rumor}` }, side };
   }
 
   const GAME = { twistRate: 0.5 }; // 관리자 페이지(config/game)에서 바뀔 수 있음
@@ -2740,29 +2765,110 @@
       : `${who}. 사인은 ${c.cause}.\n${c.death}`;
   }
 
-  // 심문 주제 보드: 까마귀가 짧은 사인을 전한 뒤, 무대 위쪽에 ☁ 천국 주제 VS 🔥 지옥 주제를 크게 띄운다
-  //  증거 수는 세지 않는다 — 어느 쪽이 진실인지는 대화로 가려낸다
+  // 심판 보드: 까마귀가 짧은 사인을 전한 뒤, 무대 위쪽에 심판할 일 한 줄 + 진실의 추를 띄운다
   function showTopics(c) {
     if (!c.topics || S.c !== c) return;
     const who = c.group ? c.members.map((m) => m.name).join('·') : c.name;
     const B = $('#topic-board');
     B.innerHTML = `<span class="who">📜 ${esc(who)} · 사인: ${esc(c.cause)}</span>`
-      + `<div class="row"><div class="side heaven"><small>☁ 천국 주제</small>${esc(c.topics.heaven)}</div><div class="vs">VS</div><div class="side hell"><small>🔥 지옥 주제</small>${esc(c.topics.hell)}</div></div>`;
+      + `<div class="claim"><small>⚖ 심판할 일</small>${esc(c.topics.rumor)}</div>`
+      + '<div class="pend"><span class="pl">☁ 천국</span><div class="track"><i class="mid"></i><i class="needle" id="pend-needle"></i><span class="pop" id="pend-pop"></span></div><span class="pr">지옥 🔥</span></div>'
+      + '<div class="pend-cap" id="pend-cap">진실의 추 — 대답에 따라 기운다</div>';
     $('#crow-say').hidden = true;
     B.hidden = false;
     B.style.animation = 'none'; void B.offsetWidth; B.style.animation = '';
+    renderPend();
   }
+
+  /* ── 진실의 추: -100(지옥) ~ 0(수평) ~ +100(천국) ──
+   *  대답 한 번마다 delta만큼 움직인다. 드러난 정황은 그 정황의 무게 쪽으로(TOPICS 추 무게),
+   *  거짓말은 망자에게 유리한 쪽으로 속여 밀고(까마귀 단서와 어긋나면 들통나 반대로), 잡담·얼버무림은 거의 안 움직인다.
+   *  그래서 한 번 크게 기울어도 다른 질문에 다시 꺾일 수 있고, 마지막 기울기가 늘 정답인 것은 아니다 */
+  const PEND = { fact: 22, lie: 14, idle: 3, truthMul: 1.5 };
+  const pendSide = (b) => (b > 0 ? `☁ 천국 쪽 ${b}` : b < 0 ? `🔥 지옥 쪽 ${-b}` : '수평');
+  function pendMove(delta, q, why, kind) {
+    const p = S.pend, before = p.balance;
+    p.balance = Math.max(-100, Math.min(100, Math.round(before + delta)));
+    p.delta = p.balance - before;
+    p.history.push({ q, delta: p.delta, balance: p.balance, why, kind });
+    renderPend(true);
+    if (p.delta) chatAdd('sys', `⚖ 진실의 추 ${p.delta > 0 ? `☁ +${p.delta}` : `🔥 ${p.delta}`} → 지금 ${pendSide(p.balance)}`);
+    else chatAdd('sys', `⚖ 진실의 추가 거의 움직이지 않는다 → 지금 ${pendSide(p.balance)}`);
+  }
+  function renderPend(anim) {
+    const p = S.pend, nd = $('#pend-needle');
+    if (!p || !nd) return;
+    nd.style.left = `${50 - p.balance / 2}%`; // +100(천국) = 왼쪽 끝, -100(지옥) = 오른쪽 끝
+    $('#pend-cap').textContent = `진실의 추 — ${pendSide(p.balance)}`;
+    if (anim) {
+      const pop = $('#pend-pop');
+      pop.textContent = p.delta > 0 ? `☁ +${p.delta}` : p.delta < 0 ? `🔥 ${p.delta}` : '±0';
+      pop.className = `pop ${p.delta > 0 ? 'heaven' : p.delta < 0 ? 'hell' : 'flat'}`;
+      pop.style.left = `${50 - p.balance / 2}%`;
+      void pop.offsetWidth; pop.classList.add('show');
+    }
+  }
+  // 이번 대답이 추를 얼마나 움직였나
+  function weighAnswer(r, q, newFacts, truth) {
+    const sideOf = (id) => S.c.side?.[id] || null;
+    const sign = (side) => (side === 'heaven' ? 1 : side === 'hell' ? -1 : 0);
+    if (newFacts.length) {
+      let d = 0;
+      for (const f of newFacts) d += sign(sideOf(f.id)) * PEND.fact || ((f.id.charCodeAt(1) % 2 ? 1 : -1) * 4);
+      pendMove(d * (truth ? PEND.truthMul : 1), q, newFacts.map((f) => f.note).join(' / '), 'fact');
+    } else if (r.lie === true) {
+      const sd = sign(sideOf(r.fid));
+      const f = S.c.facts.find((x) => x.id === r.fid);
+      if (f && S.clues.has(f.id)) pendMove(sd * PEND.lie, q, `까마귀 단서 「${f.tag}」와 어긋난 거짓말`, 'caught'); // 들통 → 진실 쪽으로
+      else pendMove(-(sd || (S.c.truth === 'hell' ? -1 : 1)) * PEND.lie, q, f ? `거짓말 (진실: ${f.note})` : '거짓말', 'lie'); // 속아서 반대로
+    } else {
+      pendMove(Math.round((Math.random() * 2 - 1) * PEND.idle), q, '얼버무림·맥락 없는 질문', 'idle');
+    }
+  }
+  // 판결 뒤: 왜 이 기울기가 됐는지 — 결정적 질문과 흔들린 순간
+  function pendSummary(c) {
+    const p = S.pend;
+    if (!p?.history.length) return '';
+    const dir = c.truth === 'heaven' ? 1 : -1;
+    const by = (arr) => arr.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
+    const big = (h) => Math.abs(h.delta) >= 8; // 잡담으로 생긴 미세한 흔들림은 빼고
+    const key = by(p.history.filter((h) => big(h) && h.delta * dir > 0));
+    const trap = by(p.history.filter((h) => big(h) && h.delta * dir < 0));
+    return [`⚖ 진실의 추 마지막: ${pendSide(p.balance)}`,
+      key ? `결정적 질문 「${key.q}」 → ${key.why}` : '',
+      trap ? `흔들린 순간 「${trap.q}」 → ${trap.why}` : ''].filter(Boolean).join('\n');
+  }
+
+  /* ── 까마귀의 단서: 모래시계가 닳을수록 까마귀가 아직 안 나온 정황 하나를 물어 온다 (확인 전 단서) ──
+   *  망자가 그 일을 인정하면 ✔, 거짓말로 부정하면 ✖ (어긋남 — 추도 진실 쪽으로) */
+  const clueSteps = () => [...new Set([S.qMax - 2, S.qMax - 4, 0])].filter((x) => x >= 0).sort((a, b) => b - a);
+  async function maybeCrowClue() {
+    const step = clueSteps().find((x) => S.qLeft <= x && !S.clueAt.has(x));
+    if (step == null) return;
+    S.clueAt.add(step);
+    const pool = S.c.facts.filter((f) => !S.revealed.has(f.id) && !S.clues.has(f.id));
+    if (!pool.length) return;
+    const liars = pool.filter((f) => f.lie);
+    const f = pick(liars.length ? liars : pool); // 망자가 둘러댈 만한 정황 우선 → 대조할 거리
+    S.clues.add(f.id);
+    S.crowTalkUntil = performance.now() + 1800; SFX.hint();
+    await banner(`🪶 까마귀가 단서를 물어 왔다!<small>${esc(f.tag)}</small>`, 'blue', 1500);
+    addTag(f, 'clue');
+    chatAdd('fact', `🪶 까마귀의 단서: 「${f.tag}」 — 망자에게 물어서 말이 맞는지 대조해 보라.`);
+  }
+  const clueTag = (id) => document.querySelector(`.ftag.clue[data-fid="${id}"]`);
 
   // 창 크기가 바뀌면 떠 있는 말풍선 위치를 다시 맞춘다
   addEventListener('resize', () => { for (const w of ['reaper', 'sinner']) { const el = $(BUBBLES[w]); if (!el.hidden) placeBubble(el, w); } });
 
   /* ── 망자 좌/우 픽셀 정황 태그 ── */
-  function addTag(f) {
+  function addTag(f, kind) {
     const n = $('#tags-left').children.length + $('#tags-right').children.length;
     const el = document.createElement('div');
-    el.className = 'ftag';
+    el.className = kind === 'clue' ? 'ftag clue' : 'ftag';
+    el.dataset.fid = f.id;
     el.textContent = f.tag || f.note;
-    el.title = f.note;
+    el.title = kind === 'clue' ? '까마귀가 물어 온 단서 — 망자에게 물어 대조해 보라' : f.note;
     el.dataset.by = f.by ?? 0;
     const groupCase = (S.members || []).length > 1; // 단체는 왼쪽 한 줄로 (오른쪽은 망자들이 차지)
     $(groupCase || n % 2 === 0 ? '#tags-left' : '#tags-right').append(el);
@@ -2770,7 +2876,7 @@
   }
   // 단서 태그 → 그 단서를 흘린 망자 가슴까지 점선 (캔버스에 그림)
   function drawTagLinks(t) {
-    const tags = document.querySelectorAll('.ftag');
+    const tags = document.querySelectorAll('.ftag:not(.clue), .ftag.clue.ok'); // 확인 전 까마귀 단서는 망자와 잇지 않음
     if (!tags.length || !S.members?.length) return;
     const wr = $('#stage-wrap').getBoundingClientRect();
     if (!wr.width) return;
@@ -2844,7 +2950,7 @@
       const lieP = (c.truth === 'hell' ? 0.4 : 0.18) * (1 - 0.3 * P) * (S.lied?.has(best.f.id) ? 0.5 : 1);
       if (!truth && !best.again && best.f.lie && Math.random() < lieP) {
         S.lied.add(best.f.id);
-        return { reply: best.f.lie, factIds: [], mood: c.truth === 'hell' ? 'smug' : 'nervous', by: best.f.by ?? 0, lie: true };
+        return { reply: best.f.lie, factIds: [], mood: c.truth === 'hell' ? 'smug' : 'nervous', by: best.f.by ?? 0, lie: true, fid: best.f.id };
       }
       const re = c.lang === 'ja' ? 'さっきも言っただろ。(아까도 말했잖아.) ' : c.lang === 'en' ? 'Like I said— (아까 말했듯이—) ' : c.species ? '' : pick(['아까도 말씀드렸잖아요… ', '또요? ', '…같은 얘기예요. ']);
       let reply = (best.again ? re : '') + best.f.a;
@@ -3098,7 +3204,7 @@
     $('#title-ui').hidden = true; $('#tag-reaper').hidden = false;
     $('#chat').innerHTML = '';
     window.HGDB?.startRun();
-    chatAdd('sys', '📜 무대 위쪽의 ☁ 천국 주제와 🔥 지옥 주제 중 하나만 진실이다. 망자를 심문해 어느 쪽인지 가려내라. 망자는 거짓말도 한다.\n[⚖ 진실만을 말하게 한다]는 게임 중 단 1번.');
+    chatAdd('sys', '📜 무대 위쪽의 "심판할 일"이 진실인지 망자를 심문해 가려내라. ⚖ 진실의 추는 대답마다 기울지만, 거짓말에 속을 수도 있다.\n🪶 모래시계가 닳을수록 까마귀가 단서를 물어 온다 — 망자의 말과 대조하라. [⚖ 진실만을 말하게 한다]는 게임 중 단 1번.');
     nextCase();
   }
 
@@ -3125,7 +3231,7 @@
   async function nextCase() {
     const c = withTwist(pickCase());
     const members = (c.group ? c.members : [{ name: c.name, age: c.age, sprite: c.sprite, look: c.look }]).map((m, i, a) => ({ ...m, x: SLOTS[a.length][i] }));
-    Object.assign(S, { c, members, community: null, askedQ: new Set(), speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
+    Object.assign(S, { c, members, community: null, askedQ: new Set(), pend: { balance: 0, delta: 0, history: [] }, clues: new Set(), clueAt: new Set(), speaker: 0, phase: 'brief', qMax: +settings.glass || 5, qLeft: +settings.glass || 5, revealed: new Set(), chat: [], mood: 'calm', pleaHappened: false, pleaFlipped: false, effect: null, busy: true, fearUsed: new Set(), refunds: 0, lastFact: null, nearFact: null, firstAsked: false, pendingQ: null, qAsked: 0, truthOn: false, lied: new Set() });
     endTruth();
     S.caseNo++;
     hideBubbles(); clearTags(); hideSuggest(); setVerdictButtons();
@@ -3140,7 +3246,7 @@
     renderHUD();
     await banner(`${c.species ? '깜짝! 동물 망자' : c.group ? '깜짝! 망자 ' + members.length + '인' : '망자 입장'}<small>#${String(S.caseNo).padStart(3, '0')} ${esc(c.title)}</small>`, c.species || c.group ? 'blue' : '', 1200);
     await say('crow', crowFull(c), { name: '까악~ 전령이 도착했소' });
-    await readPause('', 1000, 1000); // 까마귀 설명은 빠르게 찍고, 다 뜬 뒤 1초 쉬고 바로 천국 VS 지옥 주제로
+    await readPause('', 1000, 1000); // 까마귀 설명은 빠르게 찍고, 다 뜬 뒤 1초 쉬고 바로 심판 보드(심판할 일 + 진실의 추)로
     showTopics(c);
     if (S.pendingQ == null) await sleep(900);
     await say('sinner', c.intro, { name: members[0].name, by: 0 });
@@ -3171,13 +3277,23 @@
     chatAdd('s', r.reply, truth ? `${who.name} (진실만을 말한다)` : who.name);
     if (truth) { endTruth(); setTimeout(() => $('#bubble-sinner').classList.remove('truth'), 2500); }
     S.nearFact = r.near || null;
+    const newFacts = [];
     for (const id of r.factIds || []) {
       S.lastFact = id;
       if (S.revealed.has(id)) continue;
       S.revealed.add(id);
       const f = S.c.facts.find((x) => x.id === id);
-      if (f) { addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`); }
+      if (!f) continue;
+      newFacts.push(f);
+      const ct = clueTag(f.id);
+      if (ct) { ct.classList.remove('contra'); ct.classList.add('ok'); ct.title = f.note; chatAdd('fact', `✔ 까마귀 단서 「${f.tag}」 — 망자도 인정했다: ${f.note}`); }
+      else { addTag(f); chatAdd('fact', `◆ 정황: ${f.note}`); }
     }
+    if (r.lie === true && r.fid && clueTag(r.fid)) {
+      clueTag(r.fid).classList.add('contra');
+      chatAdd('fact', `✖ 까마귀 단서 「${S.c.facts.find((x) => x.id === r.fid)?.tag}」와 망자의 말이 어긋난다! 거짓말일지도…`);
+    }
+    weighAnswer(r, q, newFacts, truth);
     if (!r.factIds?.length && r.hint) chatAdd('sys', `사신의 감: "${r.hint}" 쪽을 파고들어 보자…`);
     // 맥락 있는 질문(정황을 건드림)만 이 망자의 '동료 사신들의 질문'으로 쌓는다 — 다른 사신에게 추천됨
     if (r.factIds?.length || r.lie === true || r.near) DBX()?.recordQuestion?.({ stage: S.c.id, stageTitle: S.c.title, text: q });
@@ -3191,6 +3307,7 @@
       chatAdd('fact', '⏳ 아픈 곳을 찔렀다! 망자가 움찔한다 — 모래시계 +1');
       await sleep(500);
     }
+    await maybeCrowClue(); // 모래시계가 닳을수록 까마귀가 단서를 물어 온다
     S.busy = false;
     if (S.qLeft <= 0) { renderHUD(); await banner('모래시계가 다 떨어졌다!<small>이제 판결을 내려라</small>', 'red', 1400); }
     renderHUD(); renderCommunity();
@@ -3264,11 +3381,13 @@
       renderHUD();
       await banner(`${v === 'heaven' ? '천국으로!' : '지옥으로!'}<small>올바른 심판 — 연속 ${S.streak}명</small>`, v === 'heaven' ? 'blue' : '', 2000);
       chatAdd('sys', `✅ ${c.group ? c.members.map((m) => m.name).join('·') : c.name} → ${V[v]} 올바른 심판! (연속 ${S.streak}명)${c.twist ? ' — 🔀 이번엔 반전 시나리오였다!' : ''}`);
+      if (pendSummary(c)) chatAdd('sys', pendSummary(c));
       await sleep(250);
       nextCase(); // 릴레이: 바로 다음 망자
     } else {
       setEffect('punish', 3200); SFX.thunder(); SFX.lose();
       chatAdd('sys', `❌ 틀렸다! 진실은 ${V[c.truth]}…`);
+      if (pendSummary(c)) chatAdd('sys', pendSummary(c));
       await banner('사신 처벌!<small>판결을 틀린 대가</small>', 'red', 3000);
       showGameOver(v);
     }
@@ -3298,7 +3417,8 @@
     $('#r-verdict').innerHTML = `${V[v]} <span style="color:var(--hell)">❌</span> — 진실은 ${V[S.c.truth]}${last.plea ? (last.flipped ? ' (최후의 변론에 판결을 바꿈)' : ' (최후의 변론에도 그대로)') : ''}`;
     $('#r-glass').innerHTML = `<span class="hourglass-row">${Array.from({ length: S.qMax }, (_, i) => hourglassSVG(i < S.qLeft)).join('')}</span> ${S.qLeft}/${S.qMax} 남음`;
     $('#r-run').innerHTML = S.run.map((e) => `<li>${e.correct ? '✅' : '❌'} 「${esc(e.title)}」 ${esc(e.name)} → ${V[e.verdict]}</li>`).join('');
-    $('#r-truth').innerHTML = `<b style="color:var(--gold)">진실${S.c.twist ? ' (🔀 반전 시나리오)' : ''}</b> — ${esc(S.c.reveal)}`;
+    $('#r-truth').innerHTML = `<b style="color:var(--gold)">진실${S.c.twist ? ' (🔀 반전 시나리오)' : ''}</b> — ${esc(S.c.reveal)}`
+      + (pendSummary(S.c) ? `<p style="margin:6px 0 0;white-space:pre-line;color:#f3e6c4">${esc(pendSummary(S.c))}</p>` : '');
     $('#r-share').textContent = text;
     $('#r-native').hidden = !navigator.share;
     $('#r-copy').onclick = async () => {
