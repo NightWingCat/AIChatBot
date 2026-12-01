@@ -89,7 +89,7 @@ if (ALT) {
     if (t.truth === c.truth || !['heaven', 'hell'].includes(t.truth)) err('truth는 원본의 반대여야 함');
     if (!t.reveal) err('reveal 없음');
     const ov = Object.entries(t.facts || {});
-    if (ov.length < 2 || ov.length > 3) err(`단서 덮어쓰기 2~3개 (지금 ${ov.length})`);
+    if (ov.length < 2 || ov.length > 4) err(`단서 덮어쓰기 2~4개 (지금 ${ov.length})`);
     for (const [fid, f] of ov) {
       if (!/^f[1-5]$/.test(fid)) err(`단서 id ${fid}`);
       for (const k of Object.keys(f)) if (!['tag', 'a', 'lie', 'note', 'mood'].includes(k)) err(`${fid}: ${k}는 바꿀 수 없음`);
@@ -106,18 +106,22 @@ if (ALT) {
   const missing = cases.filter((c) => !ALT[c.id]).map((c) => c.id);
   console.log(`반전 시나리오 ${Object.keys(ALT).length}개${missing.length ? ` (없음: ${missing.join(', ')})` : ''}`);
 }
-// 심문 주제(TOPICS) 검사: [천국 주제, 지옥 주제, 기본 추 무게, 반전 추 무게]
+// 판결 조건(TOPICS) 검사: [조건 종류 'hell'|'heaven', 조건(…했다면, 30자 이하), 난이도 1~3, 기본 추 무게, 반전 추 무게]
 //  추 무게(h/l/. 5자): 진실 쪽 2개 이상, 반대쪽 1개 이하 → 정황을 다 캐면 진실의 추가 진실 쪽으로 기운다
 if (!process.argv[2]) {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
   const a = html.indexOf('const TOPICS = '), b = html.indexOf('\n  };', a);
   const TOPICS = a < 0 ? {} : eval('(' + html.slice(a + 15, b + 4) + ')');
+  const levels = [0, 0, 0, 0], types = { hell: 0, heaven: 0 };
   for (const c of cases) {
-    const err = (m) => errors.push(`[topic:${c.id}] ${m}`);
+    const err = (m) => errors.push(`[cond:${c.id}] ${m}`);
     const t = TOPICS[c.id];
-    if (!Array.isArray(t) || t.length !== 4) { err('[천국 주제, 지옥 주제, 기본 추 무게, 반전 추 무게] 필요'); continue; }
-    if (t.slice(0, 2).some((x) => typeof x !== 'string' || !x || [...x].length > 18)) err('천국·지옥 주제는 1~18자');
-    [[t[2], c.truth, '기본'], [t[3], ALT?.[c.id]?.truth, '반전']].forEach(([s, truth, w]) => {
+    if (!Array.isArray(t) || t.length !== 5) { err('[조건 종류, 조건, 난이도, 기본 추 무게, 반전 추 무게] 필요'); continue; }
+    const [type, text, level] = t;
+    if (!['hell', 'heaven'].includes(type)) err('조건 종류는 hell/heaven'); else types[type]++;
+    if (typeof text !== 'string' || [...text].length > 30 || !/다면$/.test(text)) err("조건은 30자 이하, \"…다면\"으로 끝");
+    if (![1, 2, 3].includes(level)) err('난이도 1~3'); else levels[level]++;
+    [[t[3], c.truth, '기본'], [t[4], ALT?.[c.id]?.truth, '반전']].forEach(([s, truth, w]) => {
       if (!truth) return;
       if (typeof s !== 'string' || !/^[hl.]{5}$/.test(s)) { err(`${w} 추 무게 형식 (h/l/. 5자)`); return; }
       const n = { heaven: (s.match(/h/g) || []).length, hell: (s.match(/l/g) || []).length };
@@ -126,7 +130,8 @@ if (!process.argv[2]) {
       if (n[other] > 1) err(`${w}: 반대(${other}) 쪽 무게가 2개 이상 (${s})`);
     });
   }
-  console.log(`심문 주제 ${Object.keys(TOPICS).length}개`);
+  console.log(`판결 조건: 지옥 ${types.hell} · 천국 ${types.heaven} / 난이도 ★ ${levels[1]} · ★★ ${levels[2]} · ★★★ ${levels[3]}`);
+  for (const lv of [1, 2, 3]) if (levels[lv] < 6) errors.push(`난이도 ${lv} 사건이 너무 적음 (${levels[lv]}개)`);
 }
 console.log(`${cases.length} cases — heaven ${cases.filter((c) => c.truth === 'heaven').length} / hell ${cases.filter((c) => c.truth === 'hell').length}`);
 if (errors.length) { console.log(errors.join('\n')); process.exit(1); }
